@@ -1042,6 +1042,7 @@ window.KIZAMI_I18N = { en: {
   '実績数：実績の稼働日数（終わっていなければ今日まで）': 'Actual: workdays actually spent (through today if not finished)', '完了（⇧⌘H で完了したものを隠す）': 'Done (⇧⌘H hides done items)',
   '予定どおり終了': 'Finished on schedule', '今日で完了にする': 'Mark done today', '完了（{0}）': 'Done ({0})', '完了を外しました（{0} 件・実績の終了日も外しました）': 'Unmarked done ({0}; actual end dates cleared too)', '完了なので 100%（完了を外すと動かせます）': 'Done, so 100% (uncheck Done to change)',
   '全体': 'Overview', 'プロジェクト全体のまとめ': 'Project overview', 'プロジェクト全体のまとめは「全体」のタブで見られます。': 'See the Overview tab for a summary of the whole project.',
+  '矢印のつなぎ方': 'Arrow style', '上から（次のバーの上に刺さる）': 'From above (into the top of the next bar)', '横から（次のバーの左に入る）': 'From the side (into the left of the next bar)',
   '行': 'Row', '稲妻線': 'Progress line', '交互に表示': 'Alternate', '基準を固定': 'Set baseline',
   'リスケを記録…': 'Record reschedule…', '📌 今の計画を基準として固定…': '📌 Set current plan as baseline…', '最後の版と同じ': 'Same as the last version',
   '比べる前の版がありません': 'No earlier version to compare', 'コピー': 'Copy', '前': 'Before', '後': 'After', '変更はありません': 'No changes',
@@ -2157,6 +2158,18 @@ function drawLinks(vis) {
 function linkPath(a, ya, b, yb, rh) {
   const dw = doc.dw;
   const x1 = a.ms ? X(toN(a.e)) + dw / 2 + 8 : X(toN(a.e)) + dw, x2 = b.ms ? X(toN(b.s)) + dw / 2 - 9 : X(toN(b.s));
+  // 上から（既定・GanttProject 風）：前の右端から横に出て、次のバーの上（下の行から戻るときは下）に刺さる。
+  // 刺さる位置は、バーの左上の日付の数字をよけて少し右。前と次が重なって上から入れないときは横から
+  if (APPSET.linkStyle !== 'side' && yb !== ya) {
+    const bw = b.ms ? 0 : (toN(b.e) - toN(b.s) + 1) * dw;
+    // 重なっているときは、前の右端のすぐ右（次のバーの中に収まる限り）
+    const xm = b.ms ? X(toN(b.s)) + dw / 2 : Math.max(X(toN(b.s)) + Math.min(16, Math.max(6, bw / 2)), x1 + 8);
+    if (xm >= x1 + 4 && (b.ms || xm <= X(toN(b.s)) + bw - 4)) {
+      const edge = b.ms ? 9 : (cmpK ? 7.5 : 9.5);   // バーの上下の端（比べている間はバーが細い）
+      const yt = yb > ya ? yb - edge - 1 : yb + edge + 1;
+      return `M${x1} ${ya} H${xm} V${yt}`;
+    }
+  }
   if (x2 - x1 >= 12) { const mx = x1 + 6; return `M${x1} ${ya} H${mx} V${yb} H${x2 - 1}`; }
   const my = yb > ya ? yb - rh / 2 : yb + rh / 2;          // 戻る形：行の境目を通って回り込む
   return `M${x1} ${ya} H${x1 + 6} V${my} H${x2 - 10} V${yb} H${x2 - 1}`;
@@ -2833,6 +2846,8 @@ function openSettings(tab) {
     <div class="setgrid"><div>
     <label>${T('矢印の色')}</label>
     <div class="sw">${LINK_COLORS.map(c => `<button style="background:${c}" data-lc="${c}" class="${c === linkColor() ? 'on' : ''}"></button>`).join('')}</div>
+    <label>${T('矢印のつなぎ方')}</label>
+    <div class="radio">${[['', T('上から（次のバーの上に刺さる）')], ['side', T('横から（次のバーの左に入る）')]].map(([k, n]) => `<label><input type="radio" name="ls" value="${k}" ${(APPSET.linkStyle || '') === k ? 'checked' : ''}>${n}</label>`).join('')}</div>
     <label>${T('まとめの線の色')}</label>
     <div class="sw">${SUM_COLORS.map(c => `<button style="background:${c || 'var(--sum)'}" data-sc="${c}" class="${c === (APPSET.sumColor || '') ? 'on' : ''}" title="${c ? '' : T('標準')}"></button>`).join('')}</div>
     <label>${T('まとめの線の濃さ')} <b id="saV">${APPSET.sumAlpha ?? 100}%</b></label>
@@ -2860,6 +2875,7 @@ function openSettings(tab) {
     g.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { APPSET.sumColor = b.dataset.sc; saveAppSet(); applyView(); openSettings(setTab); });
     g.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { APPSET.doneColor = b.dataset.dc; saveAppSet(); applyView(); render(); openSettings(setTab); });
     g.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { APPSET.cmpColor = b.dataset.gc; saveAppSet(); applyView(); openSettings(setTab); });
+    g.querySelectorAll('input[name=ls]').forEach(r => r.onchange = () => { if (r.value) APPSET.linkStyle = r.value; else delete APPSET.linkStyle; saveAppSet(); render(); });
     g.querySelectorAll('input[name=sb]').forEach(r => r.onchange = () => { APPSET.slipBasis = r.value; saveAppSet(); render(); });
     if ($('sa')) $('sa').oninput = e => { APPSET.sumAlpha = +e.target.value; $('saV').textContent = e.target.value + '%'; applyView(); };
     if ($('sa')) $('sa').onchange = () => saveAppSet();

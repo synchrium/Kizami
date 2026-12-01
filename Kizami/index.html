@@ -530,6 +530,7 @@ body.panning, body.panning * { cursor: grabbing !important; user-select: none; }
 .ecard kbd { font: inherit; font-size: 11.5px; border: 1px solid var(--line2); border-radius: 4px; padding: 0 4px; }
 .ecard .eb { display: flex; gap: 8px; flex-wrap: wrap; }
 /* 付箋 */
+.c .nbars { font-size: 10px; color: var(--sub); margin-right: 4px; font-weight: 400; }
 .row.addrow { height: 28px; }
 .row.addrow .cells { border-right: 0; border-bottom: 0; background: var(--bg); }
 .row.addrow .c { color: var(--sub); border-right: 0; background: transparent; font-size: 12.5px; }
@@ -1109,7 +1110,7 @@ window.KIZAMI_I18N = { en: {
   '納期より {0} 日あと': n => `${days(n)} after the deadline`, '実績 {0} 〜 {1}': 'Actual {0} – {1}', '{0} 日ぶん遅れ': n => `${days(n)} behind`, '{0} 日ぶん進み': n => `${days(n)} ahead`,
   '{0}{1} 日': (s, n) => `${s}${days(n)}`, '・後ろの {0} 件も動きます（⌥ で動かさない）': n => ` · ${n} later ${n == 1 ? 'bar moves' : 'bars move'} too (⌥ to keep them)`,
   '矢印をつなぎました（後ろの {0} 件を後ろへずらしました）': n => `Linked (moved ${n} later ${n == 1 ? 'bar' : 'bars'} back)`, 'まとめ（子 {0} 行）': n => `Summary (${n1(n, 'child row', 'child rows')})`,
-  '{0} 〜 {1}（{2} 稼働日）': (a, b, n) => `${a} – ${b} (${wdays(n)})`, '{0} 件': n => `${n}`, '線（{0} 本）': n => `${n1(n, 'bar', 'bars')}`, '暦で {0} 日': n => `${days(n)} on the calendar`,
+  '{0} 〜 {1}（{2} 稼働日）': (a, b, n) => `${a} – ${b} (${wdays(n)})`, '{0} 件': n => `${n}`, '{0} 本': n => `×${n}`, '線 {0} 本の稼働日の合計（間の空いた日は数えない）': n => `Total workdays of ${n1(n, 'bar', 'bars')} (gaps not counted)`, '線（{0} 本）': n => `${n1(n, 'bar', 'bars')}`, '暦で {0} 日': n => `${days(n)} on the calendar`,
   '予定より {0} 日遅れて終了': n => `Finished ${days(n)} late`, '予定より {0} 日早く終了': n => `Finished ${days(n)} early`, '終わる予定から {0} 日過ぎています': n => `${days(n)} past the planned end`,
   '担当者（{0}）の色': "Owner's color ({0})", '後ろの {0} 件も後ろへずらしました': n => `Also moved ${n} later ${n == 1 ? 'bar' : 'bars'} back`, 'あと <b>{0}</b> 稼働日': n => `<b>${n}</b> ${n == 1 ? 'workday' : 'workdays'} left`,
   '{0} 稼働日 過ぎています': n => `${wdays(n)} past`, '最後の線が納期より {0} 日あと': n => `The last bar ends ${days(n)} after the deadline`, '納期の {0} 日前に終わる予定': n => `Planned to finish ${days(n)} before the deadline`,
@@ -1833,6 +1834,12 @@ function spanIn(rows, i) {
   do { for (const b of rows[j].bars) { s = Math.min(s, toN(b.s)); e = Math.max(e, toN(b.e)); } j++; } while (j < rows.length && rows[j].level > lv);
   return s === Infinity ? null : [s, e];
 }
+/* 1 つの項目に線が 2 本以上：日数は線ごとの稼働日の合計（重なった日は 1 回、間の空いた日は数えない）。[日数, 本数]、1 本以下は null */
+function multiDays(r) {
+  const bs = r.bars.filter(b => !b.ms); if (bs.length < 2) return null;
+  const days = new Set(); for (const b of bs) for (let n = toN(b.s); n <= toN(b.e); n++) if (!isOff(n)) days.add(n);
+  return [days.size, bs.length];
+}
 const findBar = id => { for (const [i, r] of S().rows.entries()) { const b = r.bars.find(x => x.id === id); if (b) return [b, i]; } return [null, -1]; };
 
 /* ---------- 表示の範囲（線のある所＋前後に余白。広がったら左のスクロールを合わせる） ---------- */
@@ -2018,7 +2025,7 @@ function render() {
       }
       if (col.k === 'plan') {
         if (msRow) return `<div class="c num" style="width:${col.w}px"></div>`;
-        const d = sp ? workdays(sp[0], sp[1]) : null;
+        const md2 = !kids && multiDays(r), d = md2 ? md2[0] : sp ? workdays(sp[0], sp[1]) : null;
         if (kids) {   // まとめの行：子の予定数の合計（入力はしない）
           let t = 0, any = false; for (let j = i + 1; j < kidsEnd(i); j++) if (!hasKids(j) && S().rows[j].plan) { t += S().rows[j].plan; any = true; }
           return `<div class="c num mut" style="width:${col.w}px" title="${T('子の予定数の合計')}">${any ? t : ''}</div>`;
@@ -2033,6 +2040,8 @@ function render() {
         return `<div class="c num ${kids ? 'mut' : ''}" style="width:${col.w}px" title="${a ? (a[1] ? T('実績の稼働日数（作業中・今日まで）') : T('実績の稼働日数')) : T('実績が入っていません（詳細の「実績」）')}">${a ? a[0] : ''}</div>`;
       }
       if (msRow && (col.k === 's' || col.k === 'e' || col.k === 'days')) return `<div class="c num" style="width:${col.w}px"></div>`;
+      const md3 = col.k === 'days' && !kids && multiDays(r);
+      if (md3) return `<div class="c num" style="width:${col.w}px" title="${Tf`線 ${md3[1]} 本の稼働日の合計（間の空いた日は数えない）`}"><span class="nbars">${Tf`${md3[1]} 本`}</span>${md3[0]}</div>`;
       const v = !sp ? '' : col.k === 's' ? fmtD(sp[0]) : col.k === 'e' ? fmtD(sp[1]) : workdays(sp[0], sp[1]);
       const dl = (S().project || {}).end;
       if (col.k === 'e' && sp && dl && sp[1] > toN(dl)) return `<div class="c num overdl" style="width:${col.w}px" title="${Tf`納期（${md(toN(dl))}）より ${sp[1] - toN(dl)} 日あと`}">${v}</div>`;

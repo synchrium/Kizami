@@ -1070,7 +1070,7 @@ window.KIZAMI_I18N = { en: {
   '線の右の <b style="color:var(--accent)">●</b> をほかの線へドラッグで矢印。前を遅らせると後ろも押される（<kbd>⌥</kbd> で押さない）': 'Drag the <b style="color:var(--accent)">●</b> at the right of a bar to another bar to link them. Delaying the first pushes the next (<kbd>⌥</kbd> to not push)',
   'ダブルクリックで右に詳細（予定・稼働日数・実績・担当・メモ・版との差）': 'Double-click for details on the right (plan, workdays, actual, owner, notes, versions)',
   '右クリックでマイルストーン ◆・休みにする・付箋': 'Right-click for milestones ◆, days off, and notes', '項目（行）': 'Tasks (rows)',
-  '項目名を書いて <kbd>Enter</kbd> で次の行、<kbd>Tab</kbd> <kbd>⇧Tab</kbd> で字下げ（親の行は子のまとめ）': 'Type a task name, <kbd>Enter</kbd> for the next row, <kbd>Tab</kbd> <kbd>⇧Tab</kbd> to indent (a parent row summarizes its children)',
+  '項目名を書いて <kbd>⇧Enter</kbd> で次の行、<kbd>Tab</kbd> <kbd>⇧Tab</kbd> で字下げ（親の行は子のまとめ）': 'Type a task name, <kbd>⇧Enter</kbd> for the next row, <kbd>Tab</kbd> <kbd>⇧Tab</kbd> to indent (a parent row summarizes its children)',
   '行の先頭の <b>⠿</b> をつまんで上下に移動、左右で字下げ': 'Drag the <b>⠿</b> at the start of a row up or down to move it, left or right to indent',
   '担当は設定の「担当者」で名前と色を決めると一覧から選べて、線の色になる': 'Add names and colors in Settings → People to choose owners from a list and color their bars',
   '見出しの「項目」「担当」の <b>⏷</b>（<kbd>⌘F</kbd>）で絞り込み。名前をダブルクリックでその人だけ。PDF も絞り込んだまま。解除は右下の ✕': 'Filter with <b>⏷</b> on the Task and Owner headers (<kbd>⌘F</kbd>). Double-click a name to show only that person. PDFs keep the filter. Clear it with ✕ at the bottom right',
@@ -1094,7 +1094,7 @@ window.KIZAMI_I18N = { en: {
   '：線なし（横にドラッグで引く）': ': no bars (drag across to draw)', '<kbd>⌥⌘↑</kbd><kbd>⌥⌘↓</kbd> 移動 · <kbd>Tab</kbd> 字下げ': '<kbd>⌥⌘↑</kbd><kbd>⌥⌘↓</kbd> move · <kbd>Tab</kbd> indent',
   '空いた所を横にドラッグで線を引く · <kbd>Space</kbd>＋ドラッグで移動 · <kbd>⌘</kbd>＋ホイールで刻み': 'Drag across empty space to draw a bar · <kbd>Space</kbd>+drag to scroll · <kbd>⌘</kbd>+wheel to change the scale',
   '押すと絞り込みを解除': 'Click to clear the filter', '押すと 100% に戻す': 'Click to reset to 100%',
-  'はじめかた': 'Getting started', '左の <b>項目名</b> に作業の名前を書く（<kbd>Enter</kbd> で次の行、<kbd>Tab</kbd> で字下げ）': 'Type the name of a task under <b>Task name</b> on the left (<kbd>Enter</kbd> for the next row, <kbd>Tab</kbd> to indent)',
+  'はじめかた': 'Getting started', '左の <b>項目名</b> に作業の名前を書く（<kbd>⇧Enter</kbd> で次の行、<kbd>Tab</kbd> で字下げ）': 'Type the name of a task under <b>Task name</b> on the left (<kbd>⇧Enter</kbd> for the next row, <kbd>Tab</kbd> to indent)',
   '右の空いた所を<b>横にドラッグ</b>して、線（予定）を引く': '<b>Drag across</b> the empty space on the right to draw a bar (plan)', '線をダブルクリックすると、右に詳細が出ます': 'Double-click a bar to see its details on the right',
   '項目を書く': 'Write tasks', '見本を入れてみる': 'Try the sample', '・理由：': ' · reason: ', '工期：': 'Schedule: ', '絞り込み：': 'Filter: ',
   'マイルストーンを入れる行を選んでください': 'Select a row for the milestone', 'チャートの名前': 'Chart name',
@@ -3653,7 +3653,7 @@ function openHelp() {
     <li>${T('ダブルクリックで右に詳細（予定・稼働日数・実績・担当・メモ・版との差）')}</li>
     <li>${T('右クリックでマイルストーン ◆・休みにする・付箋')}</li><li>${T('見出しを右クリックで列を出す・隠す')}</li><li>${T('見出しをつかんで左右に動かすと、列を並べ替え')}</li></ul>
    <h4>${T('項目（行）')}</h4><ul>
-    <li>${T('項目名を書いて <kbd>Enter</kbd> で次の行、<kbd>Tab</kbd> <kbd>⇧Tab</kbd> で字下げ（親の行は子のまとめ）')}</li>
+    <li>${T('項目名を書いて <kbd>⇧Enter</kbd> で次の行、<kbd>Tab</kbd> <kbd>⇧Tab</kbd> で字下げ（親の行は子のまとめ）')}</li>
     <li>${T('行の先頭の <b>⠿</b> をつまんで上下に移動、左右で字下げ')}</li>
     <li>${T('担当は設定の「担当者」で名前と色を決めると一覧から選べて、線の色になる')}</li>
     <li>${T('見出しの「項目」「担当」の <b>⏷</b>（<kbd>⌘F</kbd>）で絞り込み。名前をダブルクリックでその人だけ。PDF も絞り込んだまま。解除は右下の ✕')}</li></ul>
@@ -3735,7 +3735,7 @@ function renderEmpty() {
   if (!none || el.dataset.ok) return;
   el.dataset.ok = 1;
   el.innerHTML = `<div class="ecard"><button class="ex" id="eClose" title="${T('閉じる')}">×</button><b>${T('はじめかた')}</b>
-    <ol><li>${T('左の <b>項目名</b> に作業の名前を書く（<kbd>Enter</kbd> で次の行、<kbd>Tab</kbd> で字下げ）')}</li>
+    <ol><li>${kt(T('左の <b>項目名</b> に作業の名前を書く（<kbd>⇧Enter</kbd> で次の行、<kbd>Tab</kbd> で字下げ）'))}</li>
     <li>${T('右の空いた所を<b>横にドラッグ</b>して、線（予定）を引く')}</li>
     <li>${T('線をダブルクリックすると、右に詳細が出ます')}</li></ol>
     <div class="eb"><button class="btn prim" id="eStart">${T('項目を書く')}</button><button class="btn" id="eSample">${T('見本を入れてみる')}</button><button class="btn" id="eSet">${T('プロジェクトの設定…')}</button>${APP ? `<button class="btn" id="eOpen">${T('ファイルを開く…')}</button>` : ''}</div></div>`;

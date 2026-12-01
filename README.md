@@ -15,7 +15,7 @@ The name **Kizami** comes from the Japanese *kizami* (刻み), "increments" — 
 
 ## Features
 
-- **Table and bars** — Type tasks in the table, then drag across empty space to draw a bar. Drag an end to change its length. Enter for the next row, Tab to indent (summary rows are calculated for you)
+- **Table and bars** — Type tasks in the table, then drag across empty space to draw a bar. Drag an end to change its length. ⇧Enter (Shift+Enter on Windows) for the next row, Tab to indent (summary rows are calculated for you)
 - **Change the scale with the wheel** — ⌘ (Ctrl on Windows) + wheel switches between 1 day, 3 days, 5 days, 1 week, and 1 month
 - **Progress line** — Shows what is behind (red) or ahead (blue) as of today, with one button
 - **Links** — When a task slips, the tasks after it move by workdays too. You can also keep a gap between them

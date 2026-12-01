@@ -516,6 +516,8 @@ html.export #insp { display: none !important; }
 /* つかんで動かす */
 #headR { cursor: grab; }
 body.hand #wrap, body.hand #wrap * { cursor: grab !important; }
+/* ⌘（Windows は Ctrl）を押している間：空いた所は「囲んで選ぶ」十字のカーソル */
+body.pick:not(.hand) #rows .lane, body.pick:not(.hand) #rows .lane .cell { cursor: crosshair !important; }
 body.panning, body.panning * { cursor: grabbing !important; user-select: none; }
 #empty { display: none; position: absolute; left: 50%; top: 45%; transform: translate(-30%, -50%); z-index: 9; }
 .ecard { background: var(--bg); border: 1px solid var(--line2); border-radius: 14px; padding: 18px 22px; box-shadow: 0 10px 40px rgba(0,0,0,.18); width: 440px; font-size: 13px; }
@@ -530,8 +532,10 @@ body.panning, body.panning * { cursor: grabbing !important; user-select: none; }
 /* 付箋 */
 .row.addrow { height: 28px; }
 .row.addrow .cells { border-right: 0; border-bottom: 0; background: var(--bg); }
-.row.addrow .c { color: var(--sub); opacity: .55; cursor: pointer; border-right: 0; background: transparent; font-size: 12.5px; }
-.row.addrow .c:hover { opacity: 1; color: var(--accent); }
+.row.addrow .c { color: var(--sub); border-right: 0; background: transparent; font-size: 12.5px; }
+.row.addrow .add { opacity: .55; cursor: pointer; padding: 4px 6px; margin-left: -6px; border-radius: 5px; }
+.row.addrow .add:hover { opacity: 1; color: var(--accent); }
+.row.addrow.fnote .c { cursor: pointer; }
 html.export .row.addrow { display: none; }
 .row.filler .cells { border-right: 0; background: var(--bg); }
 .row.filler .cells .c { display: none; }
@@ -2054,7 +2058,7 @@ function render() {
     }
     return `<div class="row${kids ? ' parent' : ''}${msRow ? ' msrow' : ''}${fctx.has(i) ? ' fctx' : ''}${selRow === i || (rowSel && rowSel.has(r.id) && rowSel.has(S().rows[selRow]?.id)) ? ' selrow' : ''}" data-i="${i}"><div class="cells" style="width:${TW}px">${cells}</div><div class="lane" data-i="${i}" style="width:${CW}px">${lane}</div></div>`;
   }).join('');
-  $('rows').innerHTML = html + (exporting ? '' : filterOn() ? `<div class="row addrow fnote"><div class="cells" style="width:${TW}px"><div class="c" style="width:${TW}px;padding-left:26px">${vis.length ? '' : T('合う項目がありません · ')}${Tf`絞り込み中（${esc(filterLabel())}）`}· <u>${T('解除')}</u></div></div></div>` : LIVE() ? `<div class="row addrow"><div class="cells" style="width:${TW}px"><div class="c" style="width:${TW}px;padding-left:26px">${T('＋ 項目を追加')}</div></div></div>` : '');
+  $('rows').innerHTML = html + (exporting ? '' : filterOn() ? `<div class="row addrow fnote"><div class="cells" style="width:${TW}px"><div class="c" style="width:${TW}px;padding-left:26px">${vis.length ? '' : T('合う項目がありません · ')}${Tf`絞り込み中（${esc(filterLabel())}）`}· <u>${T('解除')}</u></div></div></div>` : LIVE() ? `<div class="row addrow"><div class="cells" style="width:${TW}px"><div class="c" style="width:${TW}px;padding-left:26px"><span class="add">${T('＋ 項目を追加')}</span></div></div></div>` : '');
   // 土日の縞・今日の線などは行のある所まで（付箋のために下へ伸ばした所には出さない）
   $('cols').style.height = vis.length * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rh')) + 'px';
   drawLinks(vis);
@@ -3038,7 +3042,7 @@ $('rows').addEventListener('change', e => {
 $('rows').addEventListener('keydown', e => { const p = e.target.closest('.pin'); if (p && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); if (e.key === 'Escape') p.value = S().rows[+p.dataset.plan].plan || ''; p.blur(); } });
 $('rows').addEventListener('click', e => {
   if (e.target.closest('.row.fnote')) { clearFilter(); return; }
-  if (e.target.closest('.row.addrow')) { addRowEnd(); return; }
+  if (e.target.closest('.row.addrow .add')) { addRowEnd(); return; }   // 「＋ 項目を追加」の文字だけ（行の右の方では足さない）
   const cellRow = e.target.closest('.cells');
   const tc = cellRow && !e.target.closest('.t[contenteditable=plaintext-only]') && (e.target.closest('.t[data-k=name]') || e.target.closest('.c')?.querySelector('.t[data-k=name]'));
   if (tc && LIVE()) {
@@ -3440,6 +3444,15 @@ if (APP) {
   addEventListener('focusin', tell); addEventListener('focusout', tell);
 }
 addEventListener('blur', () => { spaceDown = false; document.body.classList.remove('hand'); });
+// ⌘（Windows は Ctrl）を押している間はカーソルを十字に（⌘＋ドラッグで囲んで選べると分かるように）
+{
+  const pickKey = e => WIN ? (e.ctrlKey || e.metaKey) : e.metaKey;
+  const setPick = on => document.body.classList.toggle('pick', !!on);
+  addEventListener('keydown', e => { if (e.key === 'Meta' || e.key === 'Control') setPick(pickKey(e) || e.key === (WIN ? 'Control' : 'Meta')); }, true);
+  addEventListener('keyup', e => { if (e.key === 'Meta' || e.key === 'Control') setPick(pickKey(e) && e.key !== (WIN ? 'Control' : 'Meta')); }, true);
+  addEventListener('pointermove', e => { if (document.body.classList.contains('pick') !== pickKey(e)) setPick(pickKey(e)); }, true);
+  addEventListener('blur', () => setPick(false));
+}
 wrap.addEventListener('pointerdown', e => {
   const blank = e.target === wrap || e.target.id === 'sheet' || e.target.id === 'body' || e.target.id === 'pdfHead';
   const head = !!e.target.closest('#headR');

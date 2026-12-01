@@ -2177,12 +2177,15 @@ function linkPath(a, ya, b, yb, rh) {
 
 /* ---------- 矢印の先を押して動かす（前を遅らせたら後ろもずれる。前を早めても後ろは勝手に早めない） ---------- */
 const nextWork = n => { let d = n + 1; while (isOff(d) && d < n + 60) d++; return d; };
-function pushFrom(D = S(), fixed = new Set()) {
+function pushFrom(D = S(), fixed = new Set(), from = null) {
   const map = new Map(); for (const r of D.rows) for (const b of r.bars) map.set(b.id, b);
   const moved = new Set();
+  // 押し出すのは、動かした線（fixed）から矢印をたどった先だけ。関係のない矢印の重なりは直さない（12-01）
+  const src = new Set(from || [...fixed].map(b => b.id));
   for (let k = 0; k < 200; k++) {
     let changed = false;
     for (const l of D.links) {
+      if (!src.has(l.a) && !moved.has(l.a)) continue;
       const a = map.get(l.a), b = map.get(l.b); if (!a || !b || fixed.has(b)) continue;
       let need = nextWork(toN(a.e)); for (let k = 0; k < (l.lag || 0); k++) need = nextWork(need);   // lag＝間に空ける稼働日
       const gap = need - toN(b.s);
@@ -2299,6 +2302,7 @@ addEventListener('pointermove', e => {
   }
   const dd = dayAt(e.clientX) - drag.d0;
   if (dd !== 0) drag.moved = true;
+  if (!drag.moved) return;   // 押しただけ（1 日分動くまで）は何も動かさない
   if (drag.mode === 'sum') {
     if (drag.el) drag.el.style.left = drag.l0 + dd * dw + 'px';
     const own = new Set(drag.bars.map(x => x[0]));
@@ -2346,7 +2350,7 @@ addEventListener('pointerup', e => {
     $('rubber').style.display = 'none';
     const t = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList?.contains('bar'));
     if (t && t.dataset.id !== d.from.id && !S().links.some(l => l.a === d.from.id && l.b === t.dataset.id)) {
-      S().links.push({ a: d.from.id, b: t.dataset.id }); const n = pushFrom().size; commit(); status(n ? Tf`矢印をつなぎました（後ろの ${n} 件を後ろへずらしました）` : T('矢印をつなぎました'));
+      S().links.push({ a: d.from.id, b: t.dataset.id }); const n = pushFrom(S(), new Set(), [d.from.id]).size; commit(); status(n ? Tf`矢印をつなぎました（後ろの ${n} 件を後ろへずらしました）` : T('矢印をつなぎました'));
     }
     render(); return;
   }
@@ -2671,7 +2675,7 @@ function barDetail(id) {
   p.querySelectorAll('[data-lag]').forEach(x => x.onchange = () => {
     const [a, c] = x.dataset.lag.split('>'), l = S().links.find(k => k.a === a && k.b === c); if (!l) return;
     const v = Math.max(0, Math.min(99, +x.value | 0)); if (v) l.lag = v; else delete l.lag;
-    const n = pushFrom().size; commit(); render(); renderInsp(true); if (n) status(Tf`後ろの ${n} 件も後ろへずらしました`);
+    const n = pushFrom(S(), new Set(), [a]).size; commit(); render(); renderInsp(true); if (n) status(Tf`後ろの ${n} 件も後ろへずらしました`);
   });
   p.querySelectorAll('[data-unlink]').forEach(x => x.onclick = () => { const [a, c] = x.dataset.unlink.split('>'); S().links = S().links.filter(l => !(l.a === a && l.b === c)); commit(); render(); renderInsp(true); });
   $('pd').onclick = () => deleteBar(b.id);
@@ -3315,13 +3319,13 @@ addEventListener('keydown', e => {
   if (multi.size && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.metaKey) {
     e.preventDefault(); const d = e.key === 'ArrowLeft' ? -1 : 1;
     for (const r of S().rows) for (const b of r.bars) if (multi.has(b.id)) { b.s = toS(toN(b.s) + d); b.e = toS(toN(b.e) + d); }
-    pushFrom(); commit(); render(); return;
+    pushFrom(S(), new Set(), [...multi]); commit(); render(); return;
   }
   if (sel && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault(); const [b] = findBar(sel), d = e.key === 'ArrowLeft' ? -1 : 1;
     if (e.shiftKey && !b.ms) { const en = toN(b.e) + d; if (en >= toN(b.s)) b.e = toS(en); }
     else { b.s = toS(toN(b.s) + d); b.e = toS(toN(b.e) + d); }
-    pushFrom(); commit(); render(); return;
+    pushFrom(S(), new Set(), [b.id]); commit(); render(); return;
   }
   if (e.key === 'Enter' && sel) { const el = document.querySelector(`.bar[data-id="${sel}"]`); if (el) { e.preventDefault(); openPop(sel, el); } }
 });

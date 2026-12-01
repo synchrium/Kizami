@@ -1,0 +1,33 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "extended-srgb:0.20400,0.20400,0.24000,1.00000",
+      "extended-srgb:0.07800,0.07800,0.09400,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "chart.svg",
+          "name": "chart"
+        }
+      ],
+      "name": "Chart",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

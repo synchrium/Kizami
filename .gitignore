@@ -1,0 +1,8 @@
+DerivedData/
+dist/
+.DS_Store
+xcuserdata/
+bin/
+obj/
+Windows/dist/
+build-test/

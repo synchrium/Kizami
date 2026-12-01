@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Mac でもビルドだけはできるように（動かすのは Windows） -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>Kizami.App</RootNamespace>
+    <AssemblyName>Kizami</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>Kizami</Product>
+    <Company>synchrium</Company>
+    <Copyright>Copyright (C) 2026 synchrium</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>Kizami.ico</ApplicationIcon>
+    <!-- 確認や警告のダイアログを今の Windows の見た目にする（Common Controls 6） -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- 無料版：dotnet publish … -p:KizamiFree=true（Pro の版の機能を出さない） -->
+    <DefineConstants Condition="'$(KizamiFree)' == 'true'">$(DefineConstants);KIZAMI_FREE</DefineConstants>
+    <!-- Windows 11 の見た目（Fluent）：.NET 9 からの ThemeMode はまだ「試し」の扱い -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 画面のすべて：Mac 版と同じファイル（Kizami/index.html）をそのまま exe に入れる -->
+    <EmbeddedResource Include="../../Kizami/index.html" LogicalName="web/index.html" />
+    <!-- Pro の処理（基準・リスケ・版のパネル）。無料版（-p:KizamiFree=true）と、pro.js の無い公開用のソースでは入れない -->
+    <EmbeddedResource Include="../../Kizami/pro.js" LogicalName="web/pro.js" Condition="'$(KizamiFree)' != 'true' And Exists('../../Kizami/pro.js')" />
+  </ItemGroup>
+
+</Project>

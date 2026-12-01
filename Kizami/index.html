@@ -3019,12 +3019,7 @@ function addRowEnd() {
   selRow = rows.length - 1; sel = null; selNote = null;
   commit(); render(); focusCell(rows.length - 1, 'name');
 }
-// 行より下の空いた所をダブルクリックで項目を足す（付箋の上は付箋）
-wrap.addEventListener('dblclick', e => {
-  if (e.target.closest('.note, .row[data-i], #head, .bar')) return;
-  const blank = e.target === wrap || ['sheet', 'body', 'rows', 'pdfHead'].includes(e.target.id) || e.target.closest('.row.filler, .row.addrow');
-  if (blank) { e.preventDefault(); addRowEnd(); }
-});
+// 項目を足すのは「＋ 項目を追加」のクリックだけ（空いた所のダブルクリックでは足さない、12-01）
 let lastCell = null;   // 項目名のダブルクリックの判定
 $('rows').addEventListener('change', e => {
   const c = e.target.closest('.dck');

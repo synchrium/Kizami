@@ -43,8 +43,16 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 上の帯 ---------- */
 #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--head); flex: none; }
-#title { font-size: 15px; font-weight: 600; border: 0; background: transparent; color: var(--fg); padding: 4px 6px; border-radius: 6px; min-width: 180px; flex: 1 1 180px; max-width: 320px; }
-#title:hover, #title:focus { background: var(--bg); outline: 1px solid var(--line2); }
+/* プロジェクト名：表示だけ（入りきらなければ …、乗せると全部、押すと設定の「プロジェクト」で直す） */
+#title { font: inherit; font-size: 15px; font-weight: 600; border: 0; background: transparent; color: var(--fg); padding: 4px 6px; border-radius: 6px; text-align: left; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title:hover, #title:focus-visible { background: var(--bg); outline: 1px solid var(--line2); }
+#title.empty { color: var(--sub); font-weight: 500; }
+/* プロジェクトの段：ツールバーの上。左に名前（全部）、右に工期。押すと設定の「プロジェクト」 */
+#proj { display: flex; align-items: center; gap: 12px; height: 32px; padding: 0 12px 0 8px; background: var(--head); flex: none; }
+#proj #title { flex: 0 1 auto; min-width: 0; height: 26px; font-size: 14.5px; }
+#projInfo { margin-left: auto; flex: none; color: var(--sub); font-size: 12px; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+#projInfo:hover { color: var(--fg); }
 .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 7px; overflow: hidden; }
 .seg button { border: 0; background: transparent; padding: 4px 9px; cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line2); }
@@ -57,7 +65,9 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 表とチャート：1 つのスクロールの中に「行＝表のセル＋線の帯」。だから上下がずれない ---------- */
 #wrap { flex: 1; overflow: auto; position: relative; }
-#sheet { position: relative; }
+/* 下の余白：最後の行の先までスクロールして、下の方の行を画面の中ほどに持ってこられるように。PDF には入れない */
+#sheet { position: relative; padding-bottom: 60vh; }
+html.export #sheet { padding-bottom: 0; }
 #head { position: sticky; top: 0; z-index: 6; display: flex; height: var(--hh); background: var(--head); border-bottom: 1px solid var(--line2); }
 #headL { position: sticky; left: 0; z-index: 7; display: flex; background: var(--head); border-right: 1px solid var(--line2); }
 #headL .hc { display: flex; align-items: flex-end; padding: 0 8px 7px; font-size: 12px; color: var(--sub); font-weight: 600; border-right: 1px solid var(--line); position: relative; flex: none; }
@@ -125,10 +135,10 @@ body.rowdrag, body.rowdrag * { cursor: grabbing !important; user-select: none; }
 .lane { position: relative; flex: none; border-bottom: 1px solid var(--line); }
 
 /* ---------- 線（バー） ---------- */
-.bar { position: absolute; top: 6px; height: 18px; border-radius: 5px; box-shadow: var(--shadow); cursor: grab; z-index: 2;
+.bar { position: absolute; top: 6px; height: 18px; border-radius: 3px; box-shadow: var(--shadow); cursor: grab; z-index: 2;
   display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: var(--bar-fg); white-space: nowrap; user-select: none; overflow: visible; }
 .bar .lb { overflow: hidden; text-overflow: ellipsis; padding: 0 6px; pointer-events: none; position: relative; z-index: 1; }
-.bar .pg { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px 0 0 5px; background: rgba(0,0,0,.22); pointer-events: none; }
+.bar .pg { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px 0 0 3px; background: rgba(0,0,0,.22); pointer-events: none; }
 .bar .ed { position: absolute; top: -2px; bottom: -2px; width: 7px; cursor: ew-resize; z-index: 2; }
 .bar .ed.l { left: -2px; } .bar .ed.r { right: -2px; }
 .bar .ds { position: absolute; top: -12px; font-size: 9.5px; color: var(--sub); pointer-events: none; }
@@ -176,7 +186,7 @@ svg.msg [fill=none], svg.msg.hollow .f { fill: none; }
 #boltBtn.on { background: #e8590c; color: #fff; border-color: #e8590c; }
 #links > path.sel { stroke: var(--accent); stroke-width: 2.4; }
 #links > path.hit { stroke: transparent; stroke-width: 10; pointer-events: stroke; cursor: pointer; }
-#ghost { position: absolute; height: 18px; border-radius: 5px; background: var(--accent); opacity: .35; pointer-events: none; z-index: 3; display: none; }
+#ghost { position: absolute; height: 18px; border-radius: 3px; background: var(--accent); opacity: .35; pointer-events: none; z-index: 3; display: none; }
 #rubber { position: absolute; z-index: 5; pointer-events: none; display: none; overflow: visible; }
 #rubber path { stroke: var(--accent); stroke-width: 2; fill: none; stroke-dasharray: 4 3; }
 #tip { position: fixed; z-index: 20; background: var(--fg); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 6px; pointer-events: none; display: none; white-space: nowrap; }
@@ -209,28 +219,28 @@ svg.msg [fill=none], svg.msg.hollow .f { fill: none; }
 #banner.frozen { background: repeating-linear-gradient(135deg, var(--sel) 0 12px, var(--head) 12px 24px); }
 #banner .why { color: var(--sub); margin-left: 4px; }
 #banner .lg { color: var(--sub); display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
-#banner .lg i.g { display: inline-block; width: 26px; height: 4px; vertical-align: middle; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--ghost, var(--sub)) 0 6px, transparent 6px 9px); }
+#banner .lg i.g { display: inline-block; width: 26px; height: 6px; box-sizing: border-box; vertical-align: middle; border-radius: 2px; border: 1px solid var(--ghost, var(--sub)); background: color-mix(in srgb, var(--ghost, var(--sub)) 22%, transparent); }
 #banner .lg i.b { font-style: normal; color: #fff; border-radius: 8px; padding: 0 5px; font-weight: 700; }
 #banner kbd { font: inherit; font-size: 11px; opacity: .6; }
 .late { color: #d83a3a; } .early { color: #2f7bd8; }
 i.b.late, .diff.late { background: #d83a3a; } i.b.early, .diff.early { background: #2f7bd8; }
 .dcol { font-weight: 700; }
 /* 比べる相手（基準・前の版・控え）：比べている間（#body.cmping）は今のバーを少し細くして上へ（4〜20px）、
-   その真下（21〜24px）に細い点線の帯。一番下（26〜29px）は実績の赤い線のまま。
+   その真下（20〜25px）に細い枠の帯（うすく塗る）。一番下（26〜29px）は実績の赤い線のまま。
    日付が同じでも帯が見える＝「ずれていない」と分かる。左右の差がそのまま「ずれ」 */
 #body.cmping .bar:not(.ms) { top: 3px; height: 15px; }
-.ghost { position: absolute; top: 20px; height: 5px; border-radius: 2.5px; z-index: 1; pointer-events: auto;
-  background: repeating-linear-gradient(90deg, var(--ghost, var(--sub)) 0 7px, transparent 7px 10px); opacity: .85; }
+.ghost { position: absolute; top: 20px; height: 6px; box-sizing: border-box; border-radius: 2px; z-index: 1; pointer-events: auto;
+  border: 1px solid var(--ghost, var(--sub)); background: color-mix(in srgb, var(--ghost, var(--sub)) 22%, transparent); opacity: .9; }
 .ghost::after { content: ''; position: absolute; inset: -5px 0 -1px; }   /* 細いのでマウスを当てやすく */
-.ghost.gone { background: repeating-linear-gradient(90deg, #d83a3a 0 6px, transparent 6px 9px); }
+.ghost.gone { border-color: #d83a3a; background: color-mix(in srgb, #d83a3a 18%, transparent); }
 .ghost.ms { width: 7px; height: 7px; top: 20px; transform: rotate(45deg); border-radius: 1px; background: var(--ghost, var(--sub)); }
 .ghost.ms.gone { background: #d83a3a; }
 .diff { position: absolute; top: 4px; font-size: 10.5px; font-weight: 700; padding: 0 5px; line-height: 16px; border-radius: 8px; color: #fff; z-index: 3; pointer-events: auto; cursor: default; white-space: nowrap; }
 .diff.new { background: #34a853; } .diff.same { background: var(--sub); }
 .actual { position: absolute; top: 26px; height: 3px; background: #d83a3a; border-radius: 2px; z-index: 2; pointer-events: none; }
 .actual.open { background: repeating-linear-gradient(90deg, #d83a3a 0 6px, transparent 6px 9px); }
-/* カレンダー（Hikae と同じ見え方。このファイルの会社の休み・出勤日、開始・納期・マイルストーンも出す） */
-#calp { position: fixed; right: 16px; top: 56px; width: 272px; z-index: 26; display: none; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.18); padding: 14px 14px 12px; font-size: 13px; color: var(--fg); }
+/* カレンダー（Hikae と同じ見え方。このファイルの休みにした日・出勤日、開始・納期・マイルストーンも出す） */
+#calp { position: fixed; right: 16px; top: 88px; width: 272px; z-index: 26; display: none; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.18); padding: 14px 14px 12px; font-size: 13px; color: var(--fg); }
 #calp.on { display: block; }
 #calp .today { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 #calp .wareki { color: var(--sub); font-size: 12px; margin: 2px 0 10px; }
@@ -255,7 +265,7 @@ i.b.late, .diff.late { background: #d83a3a; } i.b.early, .diff.early { backgroun
 #calp .hols { margin: 6px 2px 0; font-size: 12px; color: var(--sub); line-height: 1.7; }
 #calp .hols b { color: #e5484d; font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
 #calp .hols b.wk { color: #34a853; } #calp .hols b.ev { color: var(--accent); }
-#vpanel { position: fixed; right: 12px; top: 56px; bottom: 40px; width: 360px; z-index: 25; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px;
+#vpanel { position: fixed; right: 12px; top: 88px; bottom: 40px; width: 360px; z-index: 25; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0,0,0,.2); display: none; flex-direction: column; padding: 12px; overflow: auto; gap: 8px; }
 .vh { display: flex; align-items: center; justify-content: space-between; }
 .x { border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--sub); }
@@ -286,19 +296,17 @@ i.b.late, .diff.late { background: #d83a3a; } i.b.early, .diff.early { backgroun
 #bar .seg button:hover:not(.on) { background: color-mix(in srgb, var(--fg) 8%, transparent); }
 #bar .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
 #bar .seg .lbl { border-right: 0; }
-#title { height: 28px; }
-#bar #title { flex: 0 1 220px; min-width: 110px; }
 #bar #cmpSel { max-width: 150px; text-overflow: ellipsis; }
 #bar #status { flex: 1 1 0; min-width: 0; max-width: 320px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 窓が狭いとき：まず余白を詰め、次に使うことの少ないボタンからアイコンだけに（名前はマウスを乗せると出る） */
 @media (max-width: 1560px) { #bar { gap: 4px; padding: 7px 10px; } #bar .btn { padding: 0 7px; } #bar .seg button { padding: 0 8px; } }
 @media (max-width: 1440px) { #addNote .tx, #addFrame .tx, #altBtn .tx, #inspBtn .tx { display: none; } #addNote, #addFrame, #altBtn, #inspBtn { width: 28px; padding: 0; justify-content: center; } }
-@media (max-width: 1240px) { #addMs .tx, #boltBtn .tx, #todayBtn .tx, #verBtn .tx { display: none; } #addMs, #boltBtn, #todayBtn { width: 28px; padding: 0; justify-content: center; } #bar #title { flex-basis: 150px; } }
+@media (max-width: 1240px) { #addMs .tx, #boltBtn .tx, #todayBtn .tx, #verBtn .tx { display: none; } #addMs, #boltBtn, #todayBtn { width: 28px; padding: 0; justify-content: center; } }
 .vlist { display: flex; flex-direction: column; gap: 6px; }
 .vi { border: 1px solid var(--line2); border-radius: 9px; padding: 8px 10px; }
 .vi.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .vi.cmp { border-style: dashed; }
-.vn { display: flex; justify-content: space-between; } .vn span { color: var(--sub); font-size: 11.5px; }
+.vn { display: flex; justify-content: space-between; gap: 8px; } .vn span { color: var(--sub); font-size: 11.5px; text-align: right; } .vn small { display: block; font-size: 10.5px; opacity: .85; }
 .vr { color: var(--sub); font-size: 12px; margin-top: 2px; }
 .vb { display: flex; gap: 6px; margin-top: 6px; }
 .vb button { font-size: 11.5px; border: 1px solid var(--line2); background: var(--bg); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
@@ -315,7 +323,7 @@ i.b.late, .diff.late { background: #d83a3a; } i.b.early, .diff.early { backgroun
 .dbox.pro ul.vnote { margin: 0 0 8px; }
 .dbox label { display: block; font-size: 12px; color: var(--sub); margin: 10px 0 4px; }
 .dbox input, .dbox textarea, #insp textarea, #insp input[type=number] { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 7px; background: var(--bg); color: var(--fg); }
-.dbox textarea.need { border-color: #d83a3a; box-shadow: 0 0 0 2px rgba(216,58,58,.25); }
+.dbox textarea.need, .dbox input.need { border-color: #d83a3a; box-shadow: 0 0 0 2px rgba(216,58,58,.25); }
 .dpre { margin-top: 10px; font-size: 12px; color: var(--sub); max-height: 120px; overflow: auto; background: var(--head); border-radius: 7px; padding: 6px 8px; }
 .dbox .act, #insp .act { display: flex; justify-content: space-between; margin-top: 14px; gap: 8px; }
 /* 詳細の窓 */
@@ -338,13 +346,13 @@ html.export, html.export:not(#_):not(#__) { --bg: #ffffff; --fg: #1d1d1f; --sub:
   --wkend: #f3f3f6; --hol: #fdecef; --today: #e83e8c; --todaybg: #fde7f1; --sum: #3a3a3c; --bar-fg: #1d1d1f; --shadow: none; }
 html.export, html.export body { overflow: visible; height: auto; background: #fff; }
 html.export body { display: block; }
-html.export #bar, html.export #help, html.export #banner, html.export #vpanel, html.export #menu, html.export #tip, html.export #dlg { display: none !important; }
+html.export #proj, html.export #bar, html.export #help, html.export #banner, html.export #vpanel, html.export #menu, html.export #tip, html.export #dlg { display: none !important; }
 html.export #wrap { overflow: visible; padding: 0 16px 16px; flex: none; }
 html.export #pdfHead { display: block; padding: 16px 0 10px; }
 html.export #pdfHead h1 { margin: 0 0 4px; font-size: 18px; }
 html.export #pdfHead .meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--sub); font-size: 12px; align-items: center; }
 html.export #pdfHead .lg { display: inline-flex; align-items: center; gap: 6px; }
-html.export #pdfHead .lg i.g { display: inline-block; width: 26px; height: 4px; vertical-align: middle; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--ghost, var(--sub)) 0 6px, transparent 6px 9px); }
+html.export #pdfHead .lg i.g { display: inline-block; width: 26px; height: 6px; box-sizing: border-box; vertical-align: middle; border-radius: 2px; border: 1px solid var(--ghost, var(--sub)); background: color-mix(in srgb, var(--ghost, var(--sub)) 22%, transparent); }
 html.export #pdfHead .lg i.b { font-style: normal; color: #fff; border-radius: 8px; padding: 0 5px; font-weight: 700; }
 html.export .bar .dot { display: none; }
 html.export .c .t:empty::before { content: none; }
@@ -381,7 +389,7 @@ html.export #insp { display: none !important; }
 #headR .ptag.pend { background: #d83a3a; transform: translateX(-100%); }
 #cols .pline.pend.old { border-left: 2px dashed #d83a3a; opacity: .55; }
 #headR .ptag.pend.old { background: var(--head); color: #d83a3a; border: 1px dashed #d83a3a; bottom: 46px; }
-.bar .over { position: absolute; top: 0; bottom: 0; border-radius: 0 5px 5px 0; background: repeating-linear-gradient(135deg, rgba(216,58,58,.85) 0 3px, rgba(216,58,58,.25) 3px 6px); pointer-events: none; }
+.bar .over { position: absolute; top: 0; bottom: 0; border-radius: 0 3px 3px 0; background: repeating-linear-gradient(135deg, rgba(216,58,58,.85) 0 3px, rgba(216,58,58,.25) 3px 6px); pointer-events: none; }
 .bar.msover { box-shadow: 0 0 0 2px #d83a3a; }
 .c.overdl { color: #d83a3a; font-weight: 700; }
 #banner .dlchg { margin-left: 4px; }
@@ -611,11 +619,58 @@ html.export .note.nsel { outline: none; }
 #help #sbZoom { color: var(--accent); text-decoration: none; font-weight: 600; }
 #help b.late { color: #d83a3a; }
 #help kbd { font: inherit; border: 1px solid var(--line2); border-radius: 4px; padding: 0 4px; background: var(--bg); }
+/* ---------- 会話のパネル（AI と話す ⌥⌘J）：この Mac の Claude Code と、開いているチャートについて話す ---------- */
+#chat { display: none; flex-direction: column; flex: none; height: min(var(--chat-h, 260px), 60vh); position: relative; border-top: 1px solid var(--line2); background: var(--head); }
+html.chat-on #chat { display: flex; }
+#chatBtn { display: none; }
+html.chat-ok #chatBtn { display: inline-flex; }
+html.chat-on #chatBtn { color: var(--accent); }
+@media print { #chat { display: none !important; } }
+#chat .grab { position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: ns-resize; z-index: 2; }
+#chat .chead { display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 14px; border-bottom: 1px solid var(--line); font-size: 12px; min-height: 30px; }
+#chat .chead b { font-size: 12.5px; }
+#chat .chead b::before { content: 'AI'; margin-right: 6px; padding: 0 6px; border-radius: 7px; font-size: 10px; line-height: 16px; color: #fff; background: var(--accent); display: inline-block; }
+#chat .cctx { color: var(--sub); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#chat .chead button, #chat .cin button { border: 0; background: var(--line); color: var(--fg); border-radius: 6px; font-size: 12px; padding: 4px 9px; cursor: pointer; flex: none; }
+#chat .chead button:hover { background: var(--line2); }
+#chat .clog { flex: 1; overflow: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; font-size: var(--chat-fs, 13.5px); line-height: 1.6; outline: none; background: var(--bg); -webkit-user-select: text; user-select: text; }
+#chat .clog:empty::before { content: attr(data-empty); color: var(--sub); font-size: .93em; white-space: pre-line; }
+#chat .m.u { align-self: flex-end; max-width: 78%; padding: 6px 11px; border-radius: 12px 12px 4px 12px; background: color-mix(in srgb, var(--accent) 16%, var(--bg)); white-space: pre-wrap; }
+#chat .m.a { align-self: stretch; }
+#chat .m.a :is(p, ul, ol, pre, table, h2, h3, h4) { margin: 0 0 6px; }
+#chat .m.a :is(h2, h3, h4) { font-size: 1em; }
+#chat .m.a table { border-collapse: collapse; font-size: .93em; }
+#chat .m.a :is(td, th) { border: 1px solid var(--line2); padding: 3px 8px; }
+#chat .m.a pre { background: var(--head); padding: 8px 10px; border-radius: 6px; overflow: auto; font-size: .89em; }
+#chat .m.a code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+#chat .m.a a { color: var(--accent); }
+#chat .m .tl { color: var(--sub); font-size: .89em; margin: 2px 0 4px; }
+#chat .m .tl::before { content: '・'; }
+#chat .m .er { color: #d1435b; font-size: .93em; white-space: pre-wrap; }
+#chat .m.a.busy::after { content: var(--chat-thinking, '考えています…'); display: block; color: var(--sub); font-size: .89em; }
+#chat .m.a.busy:has(> .cseg:last-child:not(:empty))::after { content: none; }
+#chat .csetup { display: none; flex: 1; overflow: auto; padding: 12px 16px; font-size: var(--chat-fs, 13.5px); line-height: 1.65; -webkit-user-select: text; user-select: text; }
+html.chat-setup #chat .csetup { display: block; }
+html.chat-setup #chat :is(.clog, .cin) { display: none !important; }
+#chat .csetup h3 { margin: 0 0 6px; font-size: 1.05em; }
+#chat .csetup p { margin: 0 0 8px; color: var(--sub); }
+#chat .csetup ol { margin: 0 0 10px; padding-left: 1.4em; }
+#chat .csetup li { margin: 0 0 6px; }
+#chat .csetup .cmd { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; }
+#chat .csetup code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--chip-line, var(--line2, #ccc)); -webkit-user-select: all; user-select: all; }
+#chat .csetup button { border: 0; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; background: var(--accent); color: #fff; }
+#chat .csetup .row { display: flex; align-items: center; gap: 14px; }
+#chat .csetup .row a { color: var(--accent); font-size: .93em; }
+#chat .csetup .msg { color: var(--sub); font-size: .93em; }
+#chat .cin { display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px 10px 14px; border-top: 1px solid var(--line); }
+#chat textarea { flex: 1; resize: none; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: var(--chat-fs, 13.5px); line-height: 1.5; padding: 6px 10px; max-height: 140px; outline: none; -webkit-user-select: text; user-select: text; }
+#chat textarea:focus { border-color: var(--accent); }
+#chat .cin button.go { background: var(--accent); color: #fff; height: 32px; padding: 0 14px; font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="proj"><button type="button" id="title"></button><span id="projInfo"></span></div>
 <div id="bar">
-  <input id="title" spellcheck="false">
   <div class="seg" id="scale"></div>
   <button class="btn" id="todayBtn" title="今日"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><span class="tx">今日</span></button>
   <div class="grp">
@@ -637,6 +692,7 @@ html.export .note.nsel { outline: none; }
     <button class="btn icon" id="calBtn" title="カレンダー（⌥⌘K）"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M9 3.5v4M15 3.5v4"/></svg></button>
     <button class="btn" id="inspBtn" title="右に詳細を出す（⌥⌘I）"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M14.5 5v14"/></svg><span class="tx">詳細</span></button>
   </div>
+  <button class="btn icon" id="chatBtn" title="AI と話す（⌥⌘J）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></button>
   <button class="btn icon" id="setBtn" title="設定（⌘,）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M18 7.5h2M4 16.5h3M12 16.5h8"/><circle cx="15.5" cy="7.5" r="2.3"/><circle cx="9.5" cy="16.5" r="2.3"/></svg></button>
   <button class="btn out" id="pdfBtn" title="チャート全体を 1 枚の PDF に（⇧⌘E）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg><span class="tx">PDF</span></button>
   <button class="btn" id="sample">見本に戻す</button>
@@ -649,6 +705,15 @@ html.export .note.nsel { outline: none; }
   <div id="body"><div id="cols"></div><svg id="links"></svg><svg id="bolt"></svg><svg id="rubber"></svg><div id="frames"></div><div id="ghost"></div><div id="marq"></div><div id="dropLine"></div><div id="rows"></div><div id="notes"></div></div>
 </div></div>
 <div id="insp"></div></div>
+<section id="chat">
+  <div class="grab" title="ドラッグで高さを変える"></div>
+  <div class="chead"><b>AI と話す</b><span class="cctx"></span><button class="cnew" title="新しい会話（前の話を忘れる）">新しい会話</button><button class="cclose" title="閉じる（⌥⌘J）">×</button></div>
+  <div class="clog" tabindex="-1" data-empty="開いているチャートを見ながら、この Mac の Claude Code と話せます。
+例：「設計の作業を全部 2 日後ろにずらして」「遅れている作業はどれ？」「テストの行を 3 つに分けて」
+AI が変えたら上の帯でお知らせします。⌘Z で前に戻せます。"></div>
+  <div class="csetup"></div>
+  <div class="cin"><textarea rows="1" placeholder="AI に話しかける（Return で送る・⇧Return で改行）"></textarea><button class="go">送る</button></div>
+</section>
 <div id="help"><a href="#" id="sbHelp"><kbd>⌘/</kbd> 使い方</a><span id="sbM"></span><span id="sbR"></span></div>
 <div id="vpanel"></div>
 <div id="calp"></div>
@@ -662,14 +727,14 @@ html.export .note.nsel { outline: none; }
 
 ## まず守ってほしいこと
 
-1. **書き換える前に、人に Kizami で保存してもらってください。** Kizami は開いていても、外からの書き換えに気づいて読み込み直します（前の中身は控えに残し、人は ⌘Z／Ctrl+Z で戻せます）。ただし Kizami にも保存していない変更があると、どちらを残すか人に聞くことになります。
+1. **書き換える前に、人に Kizami で保存してもらってください。** Kizami は開いていても、外からの書き換えに気づいて読み込み直します（前の中身は控えに残し、人は ⌘Z／Ctrl+Z で戻せます）。ただし Kizami にも保存していない変更があると、どちらを残すか人に聞くことになります（Windows 版。Mac 版は自動で保存されます）。**どちらを選んでも、残さなかった方は控えに残るので、失われません。** あなたが「保存していない変更があるか」を調べる必要はありません。
 2. **書き換えたあと、Kizami は下の決まりに合っているかを確かめ、合わないところを人に一覧で見せます**（直しはしません）。JSON として読めないときは読み込みません。
 3. **ファイルは UTF-8 の JSON** です。書き換えたあとも正しい JSON のままにしてください（かっこ・カンマの閉じ忘れに注意）。字下げは 2 つの空白です。
 4. **直すところだけを直してください。** 関係のないところ（表示の設定・付箋の位置・記録した版）は触らないでください。この説明にないキーを足さないでください（Kizami は知らないキーも消さずに残しますが、使いません）。
 5. **`id` は変えない・使い回さない。** 矢印（`links`）や版との比較は `id` でつながっています。新しく作るものには、**ファイル全体（行・線・付箋・版のどれとも）で重ならない**新しい `id` を付けてください（英小文字と数字の 7 文字程度、例 `k3f9x2a`）。
 6. **日付は `"YYYY-MM-DD"`**（例 `"2027-01-08"`）。
 7. **矢印のきまり**（下の「矢印」）と**稼働日**（下の「カレンダー」）を守ってください。祝日は**自分で計算せず、ファイルの `calendar.holidays` を見てください**。Kizami の画面で線を動かすと後ろの作業は自動でずれますが、**ファイルを直接書き換えたときは自動ではずれません**。前の作業をずらしたら、後ろの作業もあなたが計算してずらしてください。
-8. 大きなリスケの前は、人に Kizami で「リスケを記録」（または「基準を固定」）してもらうよう勧めてください。あとで前後を比べられます。`versions` をあなたが書き足したり直したりはしないでください。
+8. 大きな計画変更の前は、人に Kizami で「計画変更を記録」（または「基準を固定」）してもらうよう勧めてください。あとで前後を比べられます。`versions` をあなたが書き足したり直したりはしないでください。
 9. 直したら、**何をどう変えたか**（作業名・前の日付 → 後の日付）を人に伝えてください。
 
 ## ファイル全体
@@ -682,8 +747,8 @@ html.export .note.nsel { outline: none; }
 | `rows` | 表の行（作業）。**並び順がそのまま画面の順** |
 | `links` | 矢印（作業のつながり） |
 | `members` | 担当者の一覧 `[{ "name": "高橋", "color": "#8e7cc3" }]` |
-| `calendar` | このファイルの会社カレンダー（休み・出勤日） |
-| `versions` | 記録した版（基準・リスケ）。**読むだけ** |
+| `calendar` | このファイルの稼働カレンダー（休み・出勤日） |
+| `versions` | 記録した版（基準・計画変更）。**読むだけ** |
 | `notes` | 付箋・囲み。**触らない**（位置は画面の座標） |
 | `cols` `dw` `cw` `unit` `lightning` `hideDiff` | 表示の設定。**触らない** |
 
@@ -702,6 +767,16 @@ html.export .note.nsel { outline: none; }
 
 - **まとめの行（親）には線を置かないでください。** 親の期間は子の線から Kizami が計算して出します。
 - 行を足すときは、入れたい位置に入れ、`level` で親子を表します。
+
+### 1 本の線を、子の行に分けるとき
+
+「この作業を細かく分けて」と言われたときの手順です。
+
+1. 元の行のすぐ下に、`level` を 1 つ深くした子の行を足し、それぞれに線を置きます（`id` は全部新しく）。
+2. 元の行は**まとめの行**になるので、元の線を消します（`bars` を `[]` に）。担当・メモ・進み具合は、子へ移してください。
+3. **元の線についていた矢印を付け替えます。** 元の線へ入ってくる矢印（`b` が元の線の id）は**最初の子の線**へ、元の線から出ていく矢印（`a` が元の線の id）は**最後の子の線**へ。
+4. 子の作業を順番に進めるなら、子どうしも矢印でつなぎます。
+5. 全体の期間が変わったら、後ろの作業もずらします。
 
 ## 線（`bars` の 1 つ）
 
@@ -728,20 +803,20 @@ html.export .note.nsel { outline: none; }
 
 - 意味は「**a が終わった次の稼働日から、さらに `lag` 稼働日あとより前に、b は始まらない**」（終了 → 開始）。`lag` が無ければ「a が終わった次の稼働日以降に b が始まる」。
 - それより間が空くのはかまいません（すぐ始めなくてもよい）。
-- 例：a が 12/4（金）に終わり、`lag: 2` なら、b は 12/7（月）・12/8（火）を空けて **12/9（水）以降**に始まります（祝日・会社の休みは数えない）。
+- 例：a が 12/4（金）に終わり、`lag: 2` なら、b は 12/7（月）・12/8（火）を空けて **12/9（水）以降**に始まります（祝日・休みにした日は数えない）。
 
 ## カレンダー（稼働日の数え方）
 
 - 土曜・日曜は休み。
 - `calendar.holidays`：**日本の祝日**（振替休日・国民の休日を含む）を年ごとに `{ "2027": { "2027-01-01": "元日", "2027-01-11": "成人の日", ... } }`。Kizami が保存のときに、プロジェクトの期間の前後 1 年分を入れます（期間＝全部の線の開始・終了と、`project` の開始日・納期のうち、一番早い日から一番遅い日まで。納期が空なら最後の線の終了日まで。何も無ければ今日。その年の前の年から次の年まで）。**ある年は、Kizami もこの一覧を使います**（作ったときと同じに再現するため。法律で祝日が変わっても、このファイルはこの一覧のまま）。**あなたは祝日を計算せず、ここを見てください。** 入っていない年を使うことになったら、人に Kizami で一度保存してもらうと入ります。書き換えないでください。春分の日・秋分の日は前の年の 2 月に国が正式に発表します。発表前の年は計算の値です。
-- `calendar.off`：会社の休み `{ "2026-12-29": "休み", ... }`（値は名前。"休み" でよい）。
-- `calendar.work`：休みの日を出勤日にする `{ "2026-12-12": true }`（土日・祝日・会社の休みより優先）。
+- `calendar.off`：休みにした日 `{ "2026-12-29": "休み", ... }`（値は名前。"休み" でよい）。
+- `calendar.work`：休みの日を出勤日にする `{ "2026-12-12": true }`（土日・祝日・休みにした日より優先）。
 - 表の「日数」は、`s` から `e` までの**稼働日の数**です。
 - 作業はなるべく稼働日に始まり、稼働日に終わるようにしてください。
 
 ## 記録した版（`versions`）
 
-人が Kizami で「基準を固定」「リスケを記録」したときの写しです。`{ id, name, at, reason, rows, links, project, calendar }`。今の計画（ファイルの `rows`）と版を比べると、ずれが分かります。**書き換えないでください。**
+人が Kizami で「基準を固定」「計画変更を記録」したときの写しです。`{ id, name, at, decided, reason, rows, links, project, calendar }`。`at` は記録した日時、`decided` は計画変更を決めた日（記録が遅れたとき人が選ぶ。無ければ `at` の日）。今の計画（ファイルの `rows`）と版を比べると、ずれが分かります。**書き換えないでください。**
 
 ## 付箋・囲み（`notes`）
 
@@ -749,13 +824,15 @@ html.export .note.nsel { outline: none; }
 
 ## 控え（バックアップ）
 
-Kizami は保存のたびに、上書きする前のファイルを、ファイルのとなりの `Kizami の控え/＜ファイル名＞/` フォルダーに残します（名前は `2026-11-30_151600_保存.kizami` のように日時つき。直前の控えと同じ中身なら作りません）。外から書き換えられたときは、書き換えの前の中身を `…_外から変更の前.kizami` として残します（どちらを残すか聞いたときは `…_Kizamiの未保存` や `…_外の変更` も）。「昨日の控えと比べて」のように使えます。**控えのファイルは書き換えないでください。**
+Kizami は、開いたときと保存の前後の中身を `{{BACKUP}}` フォルダーに残します（名前は `2026-11-30_151600_保存.kizami` のように日時つき。直前の控えと同じ中身なら作りません）。外から書き換えられたときは、書き換えの前の中身を `…_外から変更の前.kizami` として残します（どちらを残すか聞いたときは `…_Kizamiの未保存` や `…_外の変更` も）。「昨日の控えと比べて」のように使えます。**控えのファイルは書き換えないでください。**（「Kizami の控え」はふつう「ドキュメント」の中にあります。実際の場所は、人が Kizami の設定の「控え」タブで確認できます。読めないときは、人に聞いてください。）
+
+**比べるときに無視してよいもの**：表示の設定（`cols` `dw` `cw` `unit` `lightning` `hideDiff`）、行の `collapsed`、付箋の `y`、`calendar.holidays`。画面の見方を変えたり保存したりするだけで変わるので、予定の変更ではありません。
 
 ## 記録と検査結果（AI が読むためのファイル）
 
-同じ `Kizami の控え/＜ファイル名＞/` フォルダーに、Kizami が次の 2 つを書きます。**どちらも読むだけにしてください。**
+同じフォルダーに、Kizami が次の 2 つを書きます。**どちらも読むだけにしてください。**
 
-- `検査結果.txt`：**最新のチェックの結果**（開いたとき・外から書き換えられて読み込み直したとき）。説明書の版・確かめた日時・決まりに合わないところの一覧。**ファイルを直したあとは、これを読んで、決まりに合わないところが残っていれば続けて直してください。**
+- `検査結果.txt`：**最新のチェックの結果**（開いたとき・外から書き換えられて読み込み直したとき）。説明書の版・確かめた日時・決まりに合わないところの一覧。**ファイルを直したあとは、これを読んで、決まりに合わないところが残っていれば続けて直してください。** チェックするのは Kizami なので、**そのファイルを Kizami で開くまで、このファイル（と控えのフォルダー）はできません。** 開いていないときは「確かめた日時」が直す前のままです。そのときは、Kizami で開いてもらうよう人に頼んでください。
 - `記録.log`：いつ・何が起きたか（開いた・保存・控えを作った／同じなので作らなかった・外からの書き換えと変わったところ・チェックの結果・戻した）。新しいものが下に足されます。
 
 ## 例
@@ -790,14 +867,14 @@ This document explains how an AI assistant (such as Claude) can read and write K
 
 ## Ground rules
 
-1. **Before editing, ask the user to save in Kizami.** Kizami notices outside changes even while the file is open and reloads it (the previous content is kept as a backup, and the user can go back with ⌘Z/Ctrl+Z). If Kizami also has unsaved changes, the user is asked which to keep.
+1. **Before editing, ask the user to save in Kizami.** Kizami notices outside changes even while the file is open and reloads it (the previous content is kept as a backup, and the user can go back with ⌘Z/Ctrl+Z). If Kizami also has unsaved changes, the user is asked which to keep (Windows; the Mac app saves automatically). **Whichever they choose, the other one is kept as a backup, so nothing is lost.** You don’t need to check for unsaved changes yourself.
 2. **After you edit, Kizami checks the rules below and shows the user a list of problems** (it does not fix them). Files that aren't valid JSON are not loaded.
 3. **The file is UTF-8 JSON.** Keep it valid after editing (watch brackets and commas). Indent with 2 spaces.
 4. **Change only what you need to.** Leave unrelated parts alone (view settings, note positions, recorded versions). Don't add keys not described here (Kizami keeps unknown keys but ignores them).
 5. **Never change or reuse an `id`.** Links (`links`) and version comparisons are tied together by `id`. Give anything new a fresh `id` that is **unique across the whole file** (rows, bars, notes, versions) — about 7 lowercase letters/digits, e.g. `k3f9x2a`.
 6. **Dates are `"YYYY-MM-DD"`** (e.g. `"2027-01-08"`).
 7. **Follow the link rule** ("Links" below) and **workdays** ("Calendar" below). **Don't compute holidays yourself — read `calendar.holidays` in the file.** When a bar is moved in Kizami, later tasks shift automatically, but **not when the file is edited directly**. If you move a task, move its successors yourself.
-8. Before a big reschedule, suggest that the user records it in Kizami ("Record Reschedule" or "Fix Baseline") so before and after can be compared. Do not add or edit `versions` yourself.
+8. Before a big plan change, suggest that the user records it in Kizami ("Record Plan Change" or "Fix Baseline") so before and after can be compared. Do not add or edit `versions` yourself.
 9. After editing, tell the user **what you changed** (task name, old dates → new dates).
 
 ## Top level
@@ -810,8 +887,8 @@ This document explains how an AI assistant (such as Claude) can read and write K
 | `rows` | Table rows (tasks). **Array order = display order** |
 | `links` | Links between tasks |
 | `members` | People `[{ "name": "Alex", "color": "#8e7cc3" }]` |
-| `calendar` | This file's company calendar (days off, workdays) |
-| `versions` | Recorded versions (baseline, reschedules). **Read only** |
+| `calendar` | This file's work calendar (days off, workdays) |
+| `versions` | Recorded versions (baseline, plan changes). **Read only** |
 | `notes` | Notes and frames. **Do not touch** (positions are screen coordinates) |
 | `cols` `dw` `cw` `unit` `lightning` `hideDiff` | View settings. **Do not touch** |
 
@@ -829,6 +906,16 @@ This document explains how an AI assistant (such as Claude) can read and write K
 | `collapsed` | `true` = children are collapsed |
 
 - **Do not put bars on summary (parent) rows.** Kizami computes their period from the children.
+
+### Splitting one bar into child rows
+
+When the user asks you to break a task into smaller ones:
+
+1. Right below the original row, add child rows with `level` one deeper, each with its own bar (all with new `id`s).
+2. The original row becomes a **summary row**, so remove its bar (`bars`: `[]`). Move the owner, memo and progress to the children.
+3. **Reattach the arrows of the old bar.** Incoming arrows (`b` is the old bar’s id) go to the **first child’s bar**; outgoing arrows (`a` is the old bar’s id) go to the **last child’s bar**.
+4. If the children are done in order, link them with arrows too.
+5. If the overall period changes, move the following tasks as well.
 
 ## Bar (one item in `bars`)
 
@@ -854,19 +941,19 @@ This document explains how an AI assistant (such as Claude) can read and write K
 `{ "a": id of the earlier bar, "b": id of the later bar, "lag": workdays to leave between (default 0) }`
 
 - Meaning: **b cannot start before the next workday after a ends, plus `lag` more workdays** (finish → start). Without `lag`: b starts on or after the next workday after a ends.
-- A larger gap is fine. Example: if a ends on Fri 12/4 and `lag: 2`, b starts on **Wed 12/9 or later** (holidays and company days off are not counted).
+- A larger gap is fine. Example: if a ends on Fri 12/4 and `lag: 2`, b starts on **Wed 12/9 or later** (holidays and days off in the calendar are not counted).
 
 ## Calendar (how workdays are counted)
 
 - Saturdays and Sundays are off.
 - `calendar.holidays`: **Japanese national holidays** (including substitute holidays) by year, `{ "2027": { "2027-01-01": "元日", ... } }`. Kizami fills in one year before and after the project period when saving (period = earliest to latest of all bar dates and `project` start/deadline; if there's no deadline, up to the last bar's end; if nothing at all, today). **For years present here, Kizami uses this list too** (so the file reproduces exactly, even if the law changes later). **Don't compute holidays — read them here.** If a year is missing, ask the user to save once in Kizami. Do not edit it. The vernal and autumnal equinox days are officially announced in February of the previous year; for years not yet announced, the values are calculated.
-- `calendar.off`: company days off `{ "2026-12-29": "休み", ... }` (value is a name).
-- `calendar.work`: turn a day off into a workday `{ "2026-12-12": true }` (overrides weekends, holidays, and company days off).
+- `calendar.off`: extra days off `{ "2026-12-29": "休み", ... }` (value is a name).
+- `calendar.work`: turn a day off into a workday `{ "2026-12-12": true }` (overrides weekends, holidays, and extra days off).
 - The "Days" column is the **number of workdays** from `s` to `e`.
 
 ## Recorded versions (`versions`)
 
-Copies made when the user pressed "Fix Baseline" or "Record Reschedule" in Kizami: `{ id, name, at, reason, rows, links, project, calendar }`. **Do not edit.**
+Copies made when the user pressed "Fix Baseline" or "Record Plan Change" in Kizami: `{ id, name, at, decided, reason, rows, links, project, calendar }`. `at` is when it was recorded; `decided` is the day the change was decided (set by the user when recording late; if missing, the day of `at`). **Do not edit.**
 
 ## Notes and frames (`notes`)
 
@@ -874,13 +961,15 @@ Horizontal position is a date (`d` = days since 1970-01-01, fractional); vertica
 
 ## Backups
 
-Each time Kizami saves, it keeps the previous file in `Kizami Backups/<file name>/` next to the file (named like `2026-11-30_151600_save.kizami`; skipped if identical to the latest backup). When the file is changed from outside, the content before the change is kept as `…_before_outside_change.kizami` (and `…_kizami_unsaved` / `…_outside_change` when the user was asked which to keep). **Do not edit backup files.**
+Kizami keeps the content when a file is opened and before and after each save, in the folder `{{BACKUP}}` (named like `2026-11-30_151600_save.kizami`; skipped if identical to the latest backup). When the file is changed from outside, the content before the change is kept as `…_before_outside_change.kizami` (and `…_kizami_unsaved` / `…_outside_change` when the user was asked which to keep). **Do not edit backup files.** (The “Kizami Backups” folder is normally inside Documents. The user can see the exact location in Kizami’s Settings → Backups. If you can’t read it, ask them.)
+
+**What to ignore when comparing**: the display settings (`cols` `dw` `cw` `unit` `lightning` `hideDiff`), a row’s `collapsed`, a note’s `y`, and `calendar.holidays`. They change just by viewing or saving, and are not changes to the plan.
 
 ## Log and check results (files for AI assistants)
 
-Kizami writes two more files in the same `Kizami Backups/<file name>/` folder. **Treat both as read-only.**
+Kizami writes two more files in the same folder. **Treat both as read-only.**
 
-- `check.txt`: **the latest check result** (on open, and after reloading an outside change): guide revision, time, and the list of rule problems. **After editing, read this and keep fixing if problems remain.**
+- `check.txt`: **the latest check result** (on open, and after reloading an outside change): guide revision, time, and the list of rule problems. **After editing, read this and keep fixing if problems remain.** Kizami does the checking, so **this file (and the backups folder) doesn’t exist until the file has been opened in Kizami.** If it isn’t open, the “Checked” time is still from before your edit; ask the user to open it in Kizami.
 - `log.txt`: what happened and when (opened, saved, backup made / skipped as identical, outside change and what changed, check results, restores). New lines are appended at the end.
 </script>
 <div id="dlg"></div>
@@ -914,9 +1003,9 @@ window.KIZAMI_I18N = { en: {
   '項目名の一部（例：試作）': 'Part of a task name (e.g. Prototype)', 'まとめの行に合えば、その下の項目も出ます': 'If a summary row matches, the tasks under it are shown too',
   'm/d（曜）': 'm/d (Day)', 'yyyy/mm/dd（曜）': 'yyyy/mm/dd (Day)',
   '1日': '1 day', '3日': '3 days', '5日': '5 days', '1週': '1 week', '1か月': '1 month',
-  '稼働日数（土日・祝日・会社カレンダーの休みを除く）': 'Workdays (excluding weekends, holidays, and company days off)', '終了日のずれ': 'Change in end date',
+  '稼働日数（土日・祝日・稼働カレンダーの休みを除く）': 'Workdays (excluding weekends, holidays, and days off in the work calendar)', '終了日のずれ': 'Change in end date',
   '日数': 'Days', '項目で絞り込む（⌘F）': 'Filter by task (⌘F)', '稼働日': 'Workdays', '開始': 'Start', 'つまんで上下・左右で字下げ': 'Drag up or down to move, left or right to indent',
-  '項目名': 'Task name', '新': 'New', '期間': 'Length', '合う項目がありません · ': 'No matching tasks · ', '＋ 項目を追加': '+ Add task', '（作業中）': '(in progress)', '・今は削除': ' · now removed',
+  '項目名': 'Task name', '新': 'New', '期間': 'Length', '合う項目がありません · ': 'No matching tasks · ', '＋ 項目を追加': '+ Add task', '開けるのは .kizami のファイルです': 'Only .kizami files can be opened', '（作業中）': '(in progress)', '・今は削除': ' · now removed',
   '記録した版は読むだけです（「今の計画に戻る」で編集）': 'Recorded versions are read-only (choose “Back to current plan” to edit)',
   '矢印をつなぎました': 'Linked', '矢印を選びました（Delete で外す）': 'Link selected (Delete to remove)',
   'ドラッグで幅を変える': 'Drag to resize', '選んだ項目': 'Selection', 'プロジェクト': 'Project', '閉じる（⌥⌘I）': 'Close (⌥⌘I)',
@@ -931,7 +1020,7 @@ window.KIZAMI_I18N = { en: {
   '計画の範囲': 'Planned span', '納期との差': 'Against deadline', '納期ちょうど': 'Right on the deadline', '全体の進み具合': 'Overall progress', '（日数で重みづけ）': ' (weighted by days)',
   '納期の変化': 'Deadline history', '遅れている作業': 'Behind schedule', '、': ', ', ' ほか': ' and more', '線の数': 'Bars', '版': 'Versions', '基準はまだ': 'No baseline yet',
   'プロジェクトの設定…': 'Project Settings…', '項目や線をクリックすると「選んだ項目」のタブにその詳細が出ます。': 'Click a task or bar to see its details in the Selection tab.',
-  '会社の休み': 'Company day off', '出勤日': 'Workday', '設定': 'Settings', '担当者': 'People', '会社カレンダー': 'Company calendar', '表示': 'View',
+  '休みにした日': 'Day off', '出勤日': 'Workday', '設定': 'Settings', '担当者': 'People', '稼働カレンダー': 'Work calendar', '表示': 'View',
   'アプリ全体の設定です（全部のプロジェクトで同じ）。': 'These settings apply to the whole app (all projects).', 'このファイル（プロジェクト）だけの設定です。': 'These settings apply to this file (project) only.',
   'プロジェクト名': 'Project name', '例：新しい基板の立ち上げ': 'e.g. New circuit board bring-up', '開始日': 'Start date', '稼働日数': 'Workdays', '稼働日（休みを除く）': 'workdays (excluding days off)',
   '稼働日数を入れると、開始日から数えて納期を決めます。チャートに開始（緑）と納期（赤）の線が出ます。': 'Enter the number of workdays to set the deadline counting from the start date. The chart shows lines for the start (green) and the deadline (red).',
@@ -940,20 +1029,20 @@ window.KIZAMI_I18N = { en: {
   '色を変える': 'Change color', 'まだいません': 'No one yet', '＋ 担当者を足す': '+ Add person', '表の「担当」に書いてある名前から作る': 'Create from the names in the Owner column', '表の担当から作る': 'Add from the Owner column',
   '年末年始を休みに': 'Year-end days off', 'お盆を休みに': 'Obon days off', '祝日': 'Holiday', '土日': 'Weekend',
   '平日を押すと休み、土日・祝日を押すと出勤日に。もう一度押すと元に戻ります。': 'Click a weekday to make it a day off, or a weekend or holiday to make it a workday. Click again to undo.',
-  '会社カレンダーに移す': 'Move to company calendar', '外観': 'Appearance', 'Mac に合わせる': 'Match Mac', 'ライト': 'Light', 'ダーク': 'Dark',
+  '稼働カレンダーに移す': 'Move to work calendar', '外観': 'Appearance', 'Mac に合わせる': 'Match Mac', 'ライト': 'Light', 'ダーク': 'Dark',
   'このファイルのカレンダーです。ファイルに入っているので、誰が開いても同じ稼働日数になります。': 'This file\'s calendar. It\'s saved in the file, so everyone who opens it gets the same workday counts.',
-  '読み込む…': 'Import…', '書き出す…': 'Export…', 'この PC の見本にする': 'Use as This PC\'s Template', '見本から入れる': 'Use This PC\'s Template',
+  'ファイルから読み込む…': 'Import from File…', 'ファイルに書き出す…': 'Export to File…', 'テンプレートとして保存': 'Save as Template', 'テンプレートから読み込む': 'Load from Template',
   'このカレンダーを、この PC で新しいファイルを作るときの見本にします': 'New files on this PC will start with this calendar',
-  'この PC の見本のカレンダーで、このファイルのカレンダーを置き換えます': 'Replace this file\'s calendar with this PC\'s template',
+  'テンプレートのカレンダーで、このファイルのカレンダーを置き換えます': 'Replace this file\'s calendar with the template', 'このカレンダーをこの PC にテンプレートとして保存します。新しいファイルは、このカレンダーで始まります': 'Save this calendar as a template on this PC. New files start with this calendar',
   '読み込めるのは、書き出したカレンダー（.kizamical）と、Excel などで作った CSV（1 列目が日付、2 列目が名前。3 列目に「出勤」と書くと出勤日）です。': 'You can import exported calendars (.kizamical) and CSV files made in Excel and others (column 1: date, column 2: name; write "work" in column 3 for a workday).',
-  'この PC の見本にしました（新しいファイルはこのカレンダーで始まります）': 'Saved as this PC\'s template (new files start with this calendar)',
-  'この PC の見本のカレンダーで、このファイルのカレンダーを置き換えますか？': 'Replace this file\'s calendar with this PC\'s template?',
+  'テンプレートとして保存しました（新しいファイルはこのカレンダーで始まります）': 'Saved as template (new files start with this calendar)',
+  'テンプレートのカレンダーで、このファイルのカレンダーを置き換えますか？': 'Replace this file\'s calendar with the template?',
   'カレンダーとして読める日付がありませんでした': 'No dates could be read as a calendar',
   '「{0}」の休み {1} 日・出勤日 {2} 日で、このファイルのカレンダーを置き換えますか？': (f, a, b) => `Replace this file's calendar with "${f}" (${a} days off, ${b} workdays)?`,
   'カレンダーを読み込みました': 'Calendar imported',
-  'このファイルにカレンダーを入れました（この PC の会社カレンダーから）。保存すると、誰が開いても同じ稼働日数になります': 'Added a calendar to this file (from this PC\'s company calendar). Once saved, everyone who opens it gets the same workday counts',
-  '【会社カレンダー】{0}：{1}（{2} 日）': (w, r, n) => `[Company calendar] ${w}: ${r} (${n1(n, 'day', 'days')})`,
-  '会社の休みを足した': 'Days off added', '会社の休みを外した': 'Days off removed', '出勤日にした': 'Workdays added', '出勤日を外した': 'Workdays removed', 'カレンダー': 'Calendar',
+  'このファイルにカレンダーを入れました（この PC のテンプレートから）。保存すると、誰が開いても同じ稼働日数になります': 'Added a calendar to this file (from this PC\'s template). Once saved, everyone who opens it gets the same workday counts',
+  '【稼働カレンダー】{0}：{1}（{2} 日）': (w, r, n) => `[Work calendar] ${w}: ${r} (${n1(n, 'day', 'days')})`,
+  '休みを足した': 'Days off added', '休みを外した': 'Days off removed', '出勤日にした': 'Workdays added', '出勤日を外した': 'Workdays removed', 'カレンダー': 'Calendar',
   'カレンダー（⌥⌘K）': 'Calendar (⌥⌘K)', 'カレンダーを出す・隠す': 'Show or hide the calendar', 'マイルストーン': 'Milestone',
   'まとめの線の色': 'Summary bar color', 'まとめの線の濃さ': 'Summary bar opacity', '標準': 'Default',
   '{0} 本を選んでいます': n => `${n1(n, 'bar', 'bars')} selected`, '{0} 本を ': n => `${n1(n, 'bar', 'bars')} `,
@@ -991,13 +1080,16 @@ window.KIZAMI_I18N = { en: {
   '矢印：「{0}」（{1} 終わり）より前に「{2}」（{3}）が始まっています': 'Link: “{2}” ({3}) starts before “{0}” ends ({1})',
   '決まりに合わないところ（{0} 件）': n => `Problems found (${n})`, 'ファイルは直していません。必要なら Kizami で直すか、AI に直してもらってください。': 'The file was not changed. Fix it in Kizami or ask the AI to fix it if needed.', 'ほか {0} 件': '{0} more',
   '決まりに合わないところが {0} 件あります（押すと一覧）': n => `${n} rule ${n === 1 ? 'problem' : 'problems'} found (click for the list)`,
-  '記録': 'Log', '開いた': 'Opened', '保存': 'Saved', '控え': 'Backup', '外からの書き換え': 'Outside change', '読めない': 'Unreadable', 'チェック': 'Check', '戻した': 'Restored',
+  '記録': 'Log', '開いた': 'Opened', '保存': 'Saved', '控え': 'Backup', '外からの書き換え': 'Outside change', '読めない': 'Unreadable', 'チェック': 'Check', '戻した': 'Restored', 'AI の変更': 'AI change',
+  "はじめての準備：Claude Code をつなぐ": "Getting started: connect Claude Code", "この PC の Claude Code（Anthropic の AI）と話します。API キーの入力はいりません。Claude のアカウント（Pro・Max など）でログインして使います。": "You talk with Claude Code (Anthropic's AI) on this PC. No API key needed: sign in with your Claude account (Pro, Max, etc.).", "この Mac の Claude Code（Anthropic の AI）と話します。API キーの入力はいりません。Claude のアカウント（Pro・Max など）でログインして使います。": "You talk with Claude Code (Anthropic's AI) on this Mac. No API key needed: sign in with your Claude account (Pro, Max, etc.).", "PowerShell を開いて、次の 1 行を貼り付けて Enter（Claude Code を入れる）": "Open PowerShell, paste this line and press Enter (installs Claude Code)", "ターミナルを開いて、次の 1 行を貼り付けて Return（Claude Code を入れる）": "Open Terminal, paste this line and press Return (installs Claude Code)", "PowerShell で claude と入れて Enter。画面の案内に沿ってログインする（WSL の中でログイン済みでも、こちらは別に必要）": "Type claude in PowerShell and press Enter, then sign in as shown (needed even if you are already signed in inside WSL)", "Claude Code にログインしていないようです。PowerShell で claude auth login を実行してから、もう一度送ってください（WSL の中のログインとは別です）。": "Claude Code doesn't seem to be signed in. Run claude auth login in PowerShell, then send again (signing in inside WSL is separate).", "Claude Code が見つかりません。PowerShell で claude が動くようにしてから、もう一度開いてください": "Claude Code was not found. Make sure claude works in PowerShell, then open this again", "ターミナルで claude と入れて Return。画面の案内に沿ってログインする": "Type claude in Terminal and press Return, then sign in as shown", "済んだら、下の［もう一度さがす］を押す": "When done, press Check Again below", "もう一度さがす": "Check Again", "くわしい説明（Anthropic のページ）": "Details (Anthropic's page)", "コピーしました": "Copied", "さがしています…": "Checking…", "まだ見つかりません。インストールが終わっているか確かめてください": "Not found yet. Make sure the installation has finished", "Claude Code にログインしていないようです。ターミナルで claude を起動してログインしてから、もう一度送ってください。": "Claude Code doesn't seem to be signed in. Start claude in Terminal, sign in, then send again.",
+  'AI と話す': 'Chat with AI', '新しい会話': 'New chat', '止める': 'Stop', '送る': 'Send', '考えています…': 'Thinking…', '止めました': 'Stopped', 'ドラッグで高さを変える': 'Drag to resize', '新しい会話（前の話を忘れる）': 'New chat (forget the earlier talk)', '閉じる（⌥⌘J）': 'Close (⌥⌘J)', 'AI と話す（⌥⌘J）': 'Chat with AI (⌥⌘J)', 'AI に話しかける（Return で送る・⇧Return で改行）': 'Talk to the AI (Return to send, ⇧Return for a new line)', 'まだ前の返事を書いています': 'Still writing the previous reply', 'Claude Code を動かせませんでした': 'Could not start Claude Code', 'Claude Code が見つかりません。ターミナルで claude が動くようにしてから、もう一度開いてください': 'Claude Code was not found. Make sure claude works in Terminal, then open this again', 'チャートを読んでいます': 'Reading the chart', 'ファイルの決まりを読んでいます': 'Reading the file rules', 'チャートを直しています': 'Editing the chart', 'チャートを書き直しています': 'Rewriting the chart', 'Web で調べています': 'Searching the web', 'Web のページを読んでいます': 'Reading a web page', 'AI が道具を使っています': 'The AI is using a tool', '開いているチャートを見ながら、この Mac の Claude Code と話せます。\n例：「設計の作業を全部 2 日後ろにずらして」「遅れている作業はどれ？」「テストの行を 3 つに分けて」\nAI が変えたら上の帯でお知らせします。⌘Z で前に戻せます。': 'Talk with Claude Code on this Mac about the open chart.\nTry: "Move all design tasks 2 days later", "Which tasks are late?", "Split the test row into 3"\nWhen the AI changes something, the bar above tells you. Press ⌘Z to undo.',
+  'AI が変えました（変わったところ {0} 件）': n => `AI made changes (${n} changes)`, 'AI が変えました。変わったところ {0} 件': n => `AI made changes: ${n}`, '「{0}」について': 'About "{0}"',
   'Kizami の検査結果': 'Kizami check results', '確かめた日時：{0}（{1}）': 'Checked: {0} ({1})', '確かめた日時：{0}': 'Checked: {0}', '説明書の版：{0}': 'Guide revision: {0}',
   '結果：決まりに合わないところが {0} 件': 'Result: {0} problem(s)', '結果：問題なし': 'Result: no problems', '結果：ファイルが JSON として読めません': 'Result: the file is not valid JSON',
   '決まりに合わないところが {0} 件（{1}）': '{0} problem(s) ({1})', '問題なし（{0}）': 'No problems ({0})', '詳しく': 'Details',
   '{0}に戻しました（⌘Z でやり直せます。保存するまでファイルは変わりません）': 'Restored {0} (⌘Z to redo; the file does not change until you save)',
   '戻しました（保存するまでファイルは変わりません）': 'Restored (the file does not change until you save)', '（追加）': ' (added)', '（削除）': ' (removed)',
-  '点線で比べる': 'Compare (dotted)', '書き換えの前に戻す': 'Restore Pre-Change', '戻す': 'Restore',
+  '重ねて比べる': 'Compare (overlay)', '書き換えの前に戻す': 'Restore Pre-Change', '戻す': 'Restore',
   '控えはまだありません（保存すると、上書きする前の中身が残ります）': 'No backups yet (saving keeps the previous content)',
   '同じ記録を、控えのフォルダーの「記録.log」と「検査結果.txt」（最新のチェック）にも残しています。': 'The same log is also written to “log.txt” and “check.txt” (latest check) in the backups folder.',
   'ブラウザでは画面だけに記録します。': 'In the browser, the log is shown here only.', 'まだ何も起きていません': 'Nothing yet',
@@ -1020,11 +1112,11 @@ window.KIZAMI_I18N = { en: {
   '同じ名前の担当者がいます': 'Someone already has that name', '比べない': "Don't compare", '比べる：': 'Compare: ', '📌 基準を固定': '📌 Set baseline',
   '<b>今の計画</b>を表示中': 'Showing <b>current plan</b>', '遅れ': 'later', '早まり': 'earlier', '⇄ 入れ替える': '⇄ Swap', '今の計画に戻る': 'Back to current plan',
   '比べる': 'Compare', '変更の一覧': 'Changes', '版の記録': 'Versions',
-  '基準を固定したあとは、日付を動かしたら「リスケを記録」で理由と一緒に版を残します。記録した版は書き換えません。': 'After setting a baseline, when you move dates, use “Record reschedule” to keep a version with the reason. Recorded versions never change.',
-  'このファイルには Pro 版の基準・リスケの版が {0} 個入っています。無料版では表示しませんが、保存しても消えません': 'This file has {0} baseline/reschedule version(s) from Kizami Pro. The free edition does not show them, but saving keeps them.',
+  '基準を固定したあとは、日付を動かしたら「計画変更を記録」で理由と一緒に版を残します。記録した版は書き換えません。': 'After setting a baseline, when you move dates, use “Record plan change” to keep a version with the reason. Recorded versions never change.',
+  'このファイルには Pro 版の基準・計画変更の版が {0} 個入っています。無料版では表示しませんが、保存しても消えません': 'This file has {0} baseline/plan-change version(s) from Kizami Pro. The free edition does not show them, but saving keeps them.',
   'Pro 版について': 'About Pro', 'Kizami Pro（準備中）': 'Kizami Pro (coming soon)',
-  'Pro 版では、計画を「基準」として固定し、日付を動かしたら理由と一緒に「リスケ」として記録できます。前の版と点線で重ねて比べたり、交互に表示したりして、どこがどれだけずれたかがひと目で分かります。': 'With Kizami Pro you can set your plan as a baseline and, when dates move, record a reschedule with the reason. Overlay earlier versions as dotted lines or alternate between them to see exactly what slipped and by how much.',
-  '基準を固定・リスケを記録（理由つき・納期も一緒に）': 'Set a baseline · Record reschedules (with reasons and deadlines)',
+  'Pro 版では、計画を「基準」として固定し、日付を動かしたら理由と一緒に「計画変更」として記録できます。前の版と重ねて比べたり、交互に表示したりして、どこがどれだけずれたかがひと目で分かります。': 'With Kizami Pro you can set your plan as a baseline and, when dates move, record a plan change with the reason. Overlay earlier versions as thin outlines or alternate between them to see exactly what slipped and by how much.',
+  '基準を固定・計画変更を記録（理由つき・納期も一緒に）': 'Set a baseline · Record plan changes (with reasons and deadlines)',
   '版どうしを比べる・交互に表示・変更の一覧を Excel へ': 'Compare versions · Alternate view · Copy the change list to Excel',
   '無料版でも、Pro 版で作ったファイルを開いて直せます。版のデータは消えません。': 'The free edition can open and edit files made with Pro. Version data is never lost.',
   'Pro 版は準備中です。': 'Kizami Pro is coming soon.',
@@ -1049,15 +1141,15 @@ window.KIZAMI_I18N = { en: {
   '全体': 'Overview', 'プロジェクト全体のまとめ': 'Project overview', 'プロジェクト全体のまとめは「全体」のタブで見られます。': 'See the Overview tab for a summary of the whole project.',
   '矢印のつなぎ方': 'Arrow style', '上から（次のバーの上に刺さる）': 'From above (into the top of the next bar)', '横から（次のバーの左に入る）': 'From the side (into the left of the next bar)',
   '行': 'Row', '稲妻線': 'Progress line', '交互に表示': 'Alternate', '基準を固定': 'Set baseline',
-  'リスケを記録…': 'Record reschedule…', '📌 今の計画を基準として固定…': '📌 Set current plan as baseline…', '最後の版と同じ': 'Same as the last version',
+  '計画変更を記録…': 'Record plan change…', '📌 今の計画を基準として固定…': '📌 Set current plan as baseline…', '最後の版と同じ': 'Same as the last version',
   '比べる前の版がありません': 'No earlier version to compare', 'コピー': 'Copy', '前': 'Before', '後': 'After', '変更はありません': 'No changes',
   '項目\t区分\t前（開始）\t前（終了）\t後（開始）\t後（終了）\t終了のずれ（日）\t稼働日数（前→後）': 'Task\tType\tBefore (start)\tBefore (end)\tAfter (start)\tAfter (end)\tEnd change (days)\tWorkdays (before→after)',
   '変更の一覧をコピーしました（Excel に貼れます）': 'Copied the changes (you can paste them into Excel)', '今の計画を表示してから記録してください': 'Show the current plan before recording',
-  '📌 今の計画を基準として固定': '📌 Set current plan as baseline', 'リスケを記録': 'Record reschedule',
+  '📌 今の計画を基準として固定': '📌 Set current plan as baseline', '計画変更を記録': 'Record plan change',
   '今の計画の全部の線（予定）を「基準」として残します。あとで日付を動かしても、基準は変わりません。': 'Keeps every bar (plan) of the current plan as the baseline. Moving dates later does not change the baseline.',
   '名前': 'Name', '基準': 'Baseline', 'メモ（任意）': 'Notes (optional)', '理由（ISO の記録に残ります）': 'Reason (kept in the ISO record)',
   '例：キックオフで合意': 'e.g. Agreed at kickoff', '例：部品の納期が 1 週間遅れたため': 'e.g. Parts delivery slipped by a week', 'やめる': 'Cancel', '固定する': 'Set Baseline', '記録する': 'Record',
-  'リスケ': 'Reschedule', '理由を書いてください': 'Please write a reason', '基準を固定しました': 'Baseline set', '移動': 'Move',
+  '計画変更': 'Plan change', '理由を書いてください': 'Please write a reason', '基準を固定しました': 'Baseline set', '移動': 'Move',
   '担当者の一覧を編集…': 'Edit People…', '詳細…': 'Details…', 'ダブルクリック': 'Double-click', '矢印を全部外す': 'Remove All Links', '🗒 ここに付箋': '🗒 Add Note Here',
   '上に行を入れる': 'Insert Row Above', '下に行を入れる': 'Insert Row Below', '字下げ（子にする）': 'Indent (make child)', '字下げを戻す': 'Outdent', '上へ': 'Move Up', '下へ': 'Move Down',
   '行を削除（子も）': 'Delete Row (and children)', '1マス': '1 cell', '付箋': 'Note', '四角': 'Rectangle', '角丸': 'Rounded', '吹き出し': 'Callout', '楕円': 'Ellipse', '文字だけ': 'Text only',
@@ -1076,9 +1168,9 @@ window.KIZAMI_I18N = { en: {
   '見出しの「項目」「担当」の <b>⏷</b>（<kbd>⌘F</kbd>）で絞り込み。名前をダブルクリックでその人だけ。PDF も絞り込んだまま。解除は右下の ✕': 'Filter with <b>⏷</b> on the Task and Owner headers (<kbd>⌘F</kbd>). Double-click a name to show only that person. PDFs keep the filter. Clear it with ✕ at the bottom right',
   '<kbd>⌘</kbd>＋ホイール（ピンチ）で刻み（1日〜1か月）を切り替え': '<kbd>⌘</kbd>+wheel (or pinch) to change the scale (1 day to 1 month)',
   '<kbd>Space</kbd>＋ドラッグ・中ボタン・日付の見出しをつかんで移動': '<kbd>Space</kbd>+drag, the middle button, or drag the date header to scroll',
-  '⚡ 稲妻線：今日の時点の遅れ（赤）・進み（青）': '⚡ Progress line: behind (red) or ahead (blue) as of today', '版とリスケ（ISO）': 'Versions and reschedules (ISO)',
-  '📌 基準を固定 → 動かしたら「リスケを記録」（理由つき）。納期も一緒に残る': '📌 Set baseline → after moving dates, “Record reschedule” (with a reason). The deadline is kept too',
-  '「比べる」で前の版を点線で重ねる。<kbd>Space</kbd> か「⇄ 交互に表示」で入れ替え': '“Compare” overlays an earlier version as dotted outlines. <kbd>Space</kbd> or “⇄ Alternate” to swap',
+  '⚡ 稲妻線：今日の時点の遅れ（赤）・進み（青）': '⚡ Progress line: behind (red) or ahead (blue) as of today', '版と計画変更（ISO）': 'Versions and plan changes (ISO)',
+  '📌 基準を固定 → 動かしたら「計画変更を記録」（理由つき）。納期も一緒に残る': '📌 Set baseline → after moving dates, “Record plan change” (with a reason). The deadline is kept too',
+  '「比べる」で前の版を細い枠で重ねる。<kbd>Space</kbd> か「⇄ 交互に表示」で入れ替え': '“Compare” overlays an earlier version as thin outlines. <kbd>Space</kbd> or “⇄ Alternate” to swap',
   '「版」→「変更の一覧」をコピーすると Excel に貼れる': 'Versions → Changes can be copied and pasted into Excel', '付箋・PDF': 'Notes and PDF',
   '🗒 付箋：ドラッグで移動・右下で大きさ・ダブルクリックで書く。形・色・PDF に含めるかは詳細欄で': '🗒 Notes: drag to move, bottom right to resize, double-click to write. Shape, color, and whether to include it in the PDF are in the details',
   'PDF：チャート全体を中身の大きさの 1 枚に（用紙に合わせて分けない）': 'PDF: the whole chart on one page the size of its contents (not split into paper sizes)',
@@ -1097,7 +1189,7 @@ window.KIZAMI_I18N = { en: {
   'はじめかた': 'Getting started', '左の <b>項目名</b> に作業の名前を書く（<kbd>⇧Enter</kbd> で次の行、<kbd>Tab</kbd> で字下げ）': 'Type the name of a task under <b>Task name</b> on the left (<kbd>⇧Enter</kbd> for the next row, <kbd>Tab</kbd> to indent)',
   '右の空いた所を<b>横にドラッグ</b>して、線（予定）を引く': '<b>Drag across</b> the empty space on the right to draw a bar (plan)', '線をダブルクリックすると、右に詳細が出ます': 'Double-click a bar to see its details on the right',
   '項目を書く': 'Write tasks', '見本を入れてみる': 'Try the sample', '・理由：': ' · reason: ', '工期：': 'Schedule: ', '絞り込み：': 'Filter: ',
-  'マイルストーンを入れる行を選んでください': 'Select a row for the milestone', 'チャートの名前': 'Chart name',
+  'マイルストーンを入れる行を選んでください': 'Select a row for the milestone', '名前を付ける…': 'Name this project…', '押すと設定で名前を変えられます': 'Click to rename it in Settings', '押すとプロジェクトの設定を開きます': 'Click to open Project Settings',
   '見本のチャートに戻しますか？（今の中身は消えます。⌘Z で戻せます）': 'Reset to the sample chart? (The current contents will be replaced. ⌘Z to undo.)',
   // 上の帯（HTML）
   '＋ 行': '+ Row', '◆ マイルストーン': '◆ Milestone', '付箋（メモ）を貼る': 'Add a sticky note', '🗒 付箋': '🗒 Note', '比べる相手と今の表示を 1 秒ごとに入れ替える': 'Swap the compared version and the current view every second',
@@ -1117,15 +1209,20 @@ window.KIZAMI_I18N = { en: {
   '今 <b>{0}</b>': 'Now <b>{0}</b>', '{0}（{1} 日）': (a, n) => `${a} (${days(n)})`, '{0}（最後：{1} {2}）': '{0} (last: {1} {2})', '稼働 {0} 日': n => wdays(n), '・暦で {0} 日': n => ` · ${days(n)} on the calendar`,
   '{0} 行': n => n1(n, 'row', 'rows'), '{0} 年': '{0}', '{0} 年 12/29 〜 {1} 年 1/3': 'Dec 29, {0} – Jan 3, {1}', '{0} 年 8/13 〜 8/16': 'Aug 13–16, {0}',
   'このファイルだけの休みが {0} 日あります（前の形）。': n => `This file has ${n1(n, 'day off', 'days off')} of its own (older format). `, '担当 {0}': 'Person {0}', '版 {0}': n => n1(n, 'version', 'versions'),
-  '<b>「{0}」</b>（{1} に記録）を表示中・読むだけ': 'Showing <b>“{0}”</b> (recorded {1}), read-only', '理由：{0}': 'Reason: {0}', '納期：{0} → {1}': 'Deadline: {0} → {1}',
-  '点線＝「{0}」の位置': 'Dotted = “{0}”', '（変更 {0} 件）': n => ` (${n1(n, 'change', 'changes')})`, '記録していない変更 {0} 件': n => `${n1(n, 'unrecorded change', 'unrecorded changes')}`,
+  '<b>「{0}」</b>（{1}）を表示中・読むだけ': 'Showing <b>“{0}”</b> ({1}), read-only', '{0} に記録': 'recorded {0}', '{0} に決定・{1} に記録': 'decided {0} · recorded {1}',
+  '決めた日': 'Decided on', '記録した日時': 'Recorded at', '決めた日を直す…': 'Change the decided date…', '決めた日を直す': 'Change the decided date',
+  '会議などで決めた日。記録が遅れたときは、決めた日にしてください。記録した日時は別に残ります。': 'The day it was decided (e.g. in a meeting). If you are recording it late, pick the day it was decided. The time you record it is kept separately.',
+  '右クリックで決めた日を直せます': 'Right-click to change the decided date', '直す': 'Change',
+  '「{0}」の決めた日を直しました：{1} → {2}': 'Changed the decided date of “{0}”: {1} → {2}',
+  '{0} 〜 {1} の日を選んでください': 'Pick a day from {0} to {1}', '記録した版の中身（線・理由）は変わりません。直したことは記録タブとファイルに残ります。': 'The recorded plan (bars, reason) does not change. The change is kept in the Log tab and in the file.', '理由：{0}': 'Reason: {0}', '納期：{0} → {1}': 'Deadline: {0} → {1}',
+  '細い枠＝「{0}」の位置': 'Outline = “{0}”', '（変更 {0} 件）': n => ` (${n1(n, 'change', 'changes')})`, '記録していない変更 {0} 件': n => `${n1(n, 'unrecorded change', 'unrecorded changes')}`,
   '{0} → 今の計画': '{0} → Current plan', '{0}（最初の版）': '{0} (first version)', '最後の版「{0}」からの変更 {1} 件を、新しい版として残します。': (v, n) => `Keeps ${n1(n, 'change', 'changes')} since the last version “${v}” as a new version.`,
-  'リスケ {0}': 'Reschedule {0}', 'ほか {0} 件': n => `${n} more`, '「{0}」を記録しました': 'Recorded “{0}”', '字下げ {0}{1}': 'Indent {0}{1}',
-  '{0} にマイルストーン ◆': 'Milestone ◆ on {0}', '{0} を稼働日にする（会社カレンダー）': 'Make {0} a Workday (company calendar)', '{0} を休みにする（会社カレンダー）': 'Make {0} a Day Off (company calendar)',
+  '変更 {0}': 'Change {0}', 'ほか {0} 件': n => `${n} more`, '「{0}」を記録しました': 'Recorded “{0}”', '字下げ {0}{1}': 'Indent {0}{1}',
+  '{0} にマイルストーン ◆': 'Milestone ◆ on {0}', '{0} を稼働日にする（稼働カレンダー）': 'Make {0} a Workday (work calendar)', '{0} を休みにする（稼働カレンダー）': 'Make {0} a Day Off (work calendar)',
   '{0} 〜 {1}・{2} 稼働日': (a, b, n) => `${a} – ${b} · ${wdays(n)}`, '・進み {0}%': ' · {0}% done', '「{0}」と比べています · <kbd>Space</kbd> で入れ替え': 'Comparing with “{0}” · <kbd>Space</kbd> to swap',
   '納期まで <b>{0}</b> 稼働日': n => `<b>${n}</b> ${n == 1 ? 'workday' : 'workdays'} to deadline`, '納期を {0} 稼働日 過ぎ': n => `${wdays(n)} past deadline`,
   '絞り込み中 {0}/{1} 項目': (a, b) => `Filtering ${a}/${items(b)}`, '進み {0}%': '{0}% done', '遅れ {0} 件': n => `${n} behind`, '1マス {0}': 'Cell: {0}',
-  '版：<b>{0}</b>（{1} に記録{2}）': 'Version: <b>{0}</b> (recorded {1}{2})', '1マス：{0}': 'Cell: {0}', '書き出し：{0}': 'Exported: {0}',
+  '版：<b>{0}</b>（{1}{2}）': 'Version: <b>{0}</b> ({1}{2})', '1マス：{0}': 'Cell: {0}', '書き出し：{0}': 'Exported: {0}',
 } };
 })();
 </script>
@@ -1199,7 +1296,7 @@ function holidaysOf(y) {
   }
   holCache.set(y, h); return h;
 }
-/* アプリ全体の設定（全部のプロジェクトで同じ）。会社カレンダー：off＝休みにした平日、work＝出勤にした土日・祝日。
+/* アプリ全体の設定（全部のプロジェクトで同じ）。稼働カレンダー：off＝休みにした平日、work＝出勤にした土日・祝日。
    Mac アプリはアプリが window.GANTT_APPSET に入れ、変えたら保存を頼む。ブラウザは localStorage */
 let APPSET = window.GANTT_APPSET || null;
 if (!APPSET) { try { APPSET = JSON.parse(localStorage.getItem('gantt-app') || 'null'); } catch {} }
@@ -1260,7 +1357,7 @@ function scrollToRowBar(i) {
   const x = X(sp[0]), w = $('wrap'), left = w.scrollLeft, view = w.clientWidth - tableW();
   if (x < left + 8 || x > left + view - 40) w.scrollLeft = Math.max(0, x - 40);
 }
-/* カレンダー（会社の休み・出勤日）はファイルに入れる（doc.calendar）。誰が開いても同じ稼働日数になる。
+/* カレンダー（休みにした日・出勤日）はファイルに入れる（doc.calendar）。誰が開いても同じ稼働日数になる。
    版を見ているときは、その版を記録したときのカレンダー。アプリの設定（APPSET.off・work）は「新しいファイルに入れる見本」 */
 const emptyCal = () => ({ off: {}, work: {} });
 const copyCal = c => ({ off: { ...(c?.off || {}) }, work: { ...(c?.work || {}) }, ...(c?.holidays ? { holidays: JSON.parse(JSON.stringify(c.holidays)) } : {}) });
@@ -1283,10 +1380,21 @@ function ensureHolidays(d) {
   const y0 = dateOf(Math.min(...ns)).getUTCFullYear() - 1, y1 = dateOf(Math.max(...ns)).getUTCFullYear() + 1;
   for (let y = y0; y <= y1; y++) if (!H[y]) H[y] = Object.fromEntries([...holidaysOf(y)].sort());
 }
-/* 休みの名前（祝日・会社の休み）。出勤にした日は無し */
+/* 休みの名前（祝日・休みにした日）。出勤にした日は無し */
 const holidayOf = n => holidayIn(CAL(), n);
 const isOff = n => isOffIn(CAL(), n);
 const workdays = (s, e) => workdaysIn(CAL(), s, e);
+/* 線を d 日ずらした [開始, 終了]。稼働日数は変えない（休みをまたいでも、気づかないうちに工数が減らないように）。
+   開始が休みに当たったら、動かした向きの次の稼働日へ。マイルストーンと、休みの日だけの線は、そのまま d 日ずらす */
+function shiftSpan(s, e, d, ms) {
+  if (!d) return [s, e];
+  const k = ms ? 0 : workdays(s, e);
+  if (!k) return [s + d, e + d];
+  let ns = s + d;
+  for (let i = 0; i < 60 && isOff(ns); i++) ns += Math.sign(d);
+  return [ns, addWork(ns, k)];
+}
+function shiftBar(b, d) { const [s, e] = shiftSpan(toN(b.s), toN(b.e), d, b.ms); b.s = toS(s); b.e = toS(e); }
 /* 完了：バーの done。完了したものは進み 100% とみなす */
 const pg = b => b.done ? 100 : (b.progress || 0);
 const rowBars = i => { const out = [], end = kidsEnd(i); for (let j = i; j < end; j++) out.push(...S().rows[j].bars); return out; };
@@ -1394,7 +1502,7 @@ function sample() {
 const APP = !!window.GANTT_APP;   // アプリ（Mac の WKWebView・Windows の WebView2）の中か
 const WIN = window.KIZAMI_PLATFORM === 'win';   // Windows 版（Ctrl を ⌘ として受け取る。メニューのキーは画面で受ける）
 /* 無料版・Pro 版：Pro の処理は pro.js（index.html より先に読む）。pro.js が無ければ無料版。
-   無料版は「版（基準を固定・リスケを記録・版どうしを比べる・交互に表示）」を出さない。
+   無料版は「版（基準を固定・計画変更を記録・版どうしを比べる・交互に表示）」を出さない。
    ファイルの versions は無料版でも消さずに残す（Pro の人と同じファイルを触っても壊さない） */
 const PRO = typeof proInit === 'function', EDITION = PRO ? 'pro' : 'free';   // pro.js が入っていれば Pro
 const PLATFORM = WIN ? 'windows' : APP ? 'mac' : 'web';
@@ -1419,7 +1527,7 @@ function normalize(d) {
   }
   for (const r of d.rows || []) { const f = (r.bars || []).find(x => !x.ms); if (f && f.label && f.label === r.name) f.label = ''; }
   for (const n of d.notes || []) if (n.shape === 'frame' && n.wd === undefined) n.wd = n.w / (d.dw || 26);
-  // カレンダーの無い古いファイル：この PC の会社カレンダー（と、前の形の「このファイルだけの休み」）を入れる
+  // カレンダーの無い古いファイル：この PC の稼働カレンダー（と、前の形の「このファイルだけの休み」）を入れる
   if (!d.calendar) {
     d.calendar = copyCal(APPSET);
     for (const [k, v] of Object.entries(d.offdays || {})) d.calendar.off[k] = v;
@@ -1438,9 +1546,27 @@ normalize(doc);
 
 /* 取り消し：変えた「あと」に commit() で全体を控える */
 const hist = [JSON.stringify(doc)]; let hpos = 0, saveT;
+/* 刻み（1 マスの単位と幅）は見え方：変えただけでは「編集済み」にも取り消しの履歴にも入れない。
+   この PC が覚えておいて次に開いたときに戻す。ほかの変更で保存するときは、今の刻みも一緒にファイルに入る */
+const VIEW_KEYS = ['unit', 'cw', 'dw'];
+const pickView = d => Object.fromEntries(VIEW_KEYS.filter(k => k in d).map(k => [k, d[k]]));
+const sansView = d => { const o = { ...d }; for (const k of VIEW_KEYS) delete o[k]; return JSON.stringify(o); };
+const viewKey = () => doc?.kizami?.created ? 'kizami-view:' + doc.kizami.created + ':' + (doc.title || '') : null;
+function viewRemember() {
+  const k = viewKey(); if (!k) return;
+  try { localStorage.setItem(k, JSON.stringify({ unit: doc.unit, cw: doc.cw })); } catch {}
+}
+function viewRestore() {
+  const k = viewKey(); if (!k) return;
+  try {
+    const v = JSON.parse(localStorage.getItem(k) || 'null');
+    if (v && [1, 3, 5, 7, 'm'].includes(v.unit) && typeof v.cw === 'number' && v.cw > 0 && v.cw < 400) { doc.unit = v.unit; doc.cw = v.cw; }
+  } catch {}
+}
 function commit() {
   const j = JSON.stringify(doc);
   if (j === hist[hpos]) return;
+  if (hist[hpos] && sansView(doc) === sansView(JSON.parse(hist[hpos]))) { hist[hpos] = j; viewRemember(); return; }   // 刻みだけ変わった
   hist.length = hpos + 1; hist.push(j); hpos++;
   if (hist.length > 200) { hist.shift(); hpos--; }
   clearTimeout(saveT); saveT = setTimeout(save, 300);
@@ -1452,6 +1578,7 @@ const docJSON = () => {
   return JSON.stringify({ kizami: { format: doc.format, created: kizami?.created || st, saved: st }, ...rest }, null, 2);
 };
 function save() {
+  if (document.documentElement.classList.contains('chat-on')) chatCtx();   // 題名を変えたら、会話のパネルの「〜について」も
   if (APP) { window.webkit.messageHandlers.gantt.postMessage({ op: 'changed', json: docJSON() }); return; }
   try { localStorage.setItem('gantt-proto', JSON.stringify(doc)); status(T('保存しました')); } catch { status(T('保存できませんでした')); }
 }
@@ -1460,21 +1587,26 @@ function ganttLoad(json) {
   try { doc = json ? JSON.parse(json) : null; } catch { doc = null; }
   if (!doc || !doc.rows) doc = newDoc();
   normalize(doc);
+  doc.docId ||= uid() + uid();   // ファイルの目印（控えのフォルダーを分ける。名前を変えても控えがついてくる）
   const calAdded = json && doc._calAdded; delete doc._calAdded;
+  viewRestore();   // この PC で前に見ていた刻み
   hist.length = 0; hist.push(JSON.stringify(doc)); hpos = 0;
   viewK = 'live'; cmpK = null; sel = null; selLink = null; selRow = null; multi = new Set(); R0 = undefined; emptyClosed = false; filt = { text: '', owners: null, hideDone: false };
   render(); goToday();
-  if (!doc.title) { $('title').focus(); }
   LOG.length = 0; bkList = null; tempVers = []; memoQ = ''; memoScroll = 0;
   if (json) { kzLog('open', T('開きました')); const [list] = checkAndLog(T('開いたとき')); showProblemsOnOpen(list); }
   // カレンダーを入れたら知らせて、保存されるように（次に保存したときからファイルに入る）
-  if (!PRO && json && doc.versions.length) { notice(T('このファイルには Pro 版の基準・リスケの版が {0} 個入っています。無料版では表示しませんが、保存しても消えません', doc.versions.length), 9000); proBanner(); }
-  if (calAdded) { save(); notice(T('このファイルにカレンダーを入れました（この PC の会社カレンダーから）。保存すると、誰が開いても同じ稼働日数になります')); }
+  if (!PRO && json && doc.versions.length) { notice(T('このファイルには Pro 版の基準・計画変更の版が {0} 個入っています。無料版では表示しませんが、保存しても消えません', doc.versions.length), 9000); proBanner(); }
+  if (calAdded) { save(); notice(T('このファイルにカレンダーを入れました（この PC のテンプレートから）。保存すると、誰が開いても同じ稼働日数になります')); }
 }
 /* ---------- 記録（ログ）：いつ・何が起きたか。右の欄の「記録」タブ（⌥⌘L）。
    アプリは同じ行を控えのフォルダーの 記録.log に足し、チェックの結果は 検査結果.txt に書く（AI が読めるように） ---------- */
 const LOG = []; let logSeq = 0, logHl = 0, bkList = null;
-const KIND = { open: ['開いた', ''], save: ['保存', 'ok'], backup: ['控え', 'ok'], same: ['控え', ''], outside: ['外からの書き換え', 'warn'], broken: ['読めない', 'bad'], check: ['チェック', 'warn'], checkok: ['チェック', 'ok'], restore: ['戻した', 'warn'] };
+const KIND = { open: ['開いた', ''], save: ['保存', 'ok'], backup: ['控え', 'ok'], same: ['控え', ''], outside: ['外からの書き換え', 'warn'], broken: ['読めない', 'bad'], check: ['チェック', 'warn'], checkok: ['チェック', 'ok'], restore: ['戻した', 'warn'], ver: ['版', ''], ai: ['AI の変更', 'warn'] };
+/* 版の日付：決めた日（decided、YYYY-MM-DD）と記録した日時（at、YYYY-MM-DD HH:MM）。
+   決めた日が無い古い版は、記録した日を決めた日とみなす。記録した日時は変えない */
+const vDay = v => v.decided || String(v.at || '').slice(0, 10);
+const vWhen = v => v.decided && v.decided !== String(v.at || '').slice(0, 10) ? Tf`${v.decided} に決定・${v.at} に記録` : Tf`${v.at} に記録`;
 const stampOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
 function kzLog(kind, text, extra = {}) {
   const e = { id: ++logSeq, at: new Date(), kind, text, unseen: !(inspOpen && inspMode === 'log'), ...extra };
@@ -1516,22 +1648,22 @@ function proBanner() {
   if (!key || APPSET.proSeen.includes(key)) return;
   const A = $('alertBar');
   A.className = 'on info';
-  A.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg><span class="t">${esc(T('このファイルには Pro 版の基準・リスケの版が {0} 個入っています。無料版では表示しませんが、保存しても消えません', doc.versions.length))}</span><button id="alPro">${T('Pro 版について')}</button><button class="x" id="alX" title="${T('閉じる')}">×</button>`;
+  A.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg><span class="t">${esc(T('このファイルには Pro 版の基準・計画変更の版が {0} 個入っています。無料版では表示しませんが、保存しても消えません', doc.versions.length))}</span><button id="alPro">${T('Pro 版について')}</button><button class="x" id="alX" title="${T('閉じる')}">×</button>`;
   $('alPro').onclick = openProInfo;
   $('alX').onclick = () => { A.className = ''; APPSET.proSeen = [...APPSET.proSeen.filter(k => k !== key), key].slice(-200); saveAppSet(); };
 }
 function openProInfo() {
   const g = $('dlg');
   g.innerHTML = `<div class="dbox pro"><h3>${T('Kizami Pro（準備中）')}</h3>
-    <p class="vnote">${T('Pro 版では、計画を「基準」として固定し、日付を動かしたら理由と一緒に「リスケ」として記録できます。前の版と点線で重ねて比べたり、交互に表示したりして、どこがどれだけずれたかがひと目で分かります。')}</p>
-    <ul class="vnote"><li>${T('基準を固定・リスケを記録（理由つき・納期も一緒に）')}</li><li>${T('版どうしを比べる・交互に表示・変更の一覧を Excel へ')}</li></ul>
+    <p class="vnote">${T('Pro 版では、計画を「基準」として固定し、日付を動かしたら理由と一緒に「計画変更」として記録できます。前の版と重ねて比べたり、交互に表示したりして、どこがどれだけずれたかがひと目で分かります。')}</p>
+    <ul class="vnote"><li>${T('基準を固定・計画変更を記録（理由つき・納期も一緒に）')}</li><li>${T('版どうしを比べる・交互に表示・変更の一覧を Excel へ')}</li></ul>
     <p class="vnote">${T('無料版でも、Pro 版で作ったファイルを開いて直せます。版のデータは消えません。')}</p>
     <p class="vnote"><b>${T('Pro 版は準備中です。')}</b></p>
     <div class="act"><span></span><button class="btn prim" id="pc">${T('閉じる')}</button></div></div>`;
   g.style.display = 'flex';
   $('pc').onclick = closeDlg;
 }
-/* 一時の版（比べるためだけ）を作って、点線で比べる */
+/* 一時の版（比べるためだけ）を作って、重ねて比べる */
 function compareWith(name, d) {
   const v = { id: 'tmp' + (++logSeq), name, at: stampOf(new Date()).slice(0, 16), reason: '', rows: d.rows, links: d.links || [], project: d.project || {}, calendar: d.calendar };
   tempVers = [...tempVers.slice(-4), v];
@@ -1539,7 +1671,7 @@ function compareWith(name, d) {
 }
 /* この中身に戻す（取り消しの履歴に積む＝⌘Z でやり直せる。保存すると今のファイルは控えに残る） */
 function restoreTo(d, what) {
-  d = normalize(JSON.parse(JSON.stringify(d))); delete d._calAdded;
+  d = normalize(JSON.parse(JSON.stringify(d))); delete d._calAdded; d.docId ||= doc.docId;
   doc = d; commit(); viewK = 'live'; cmpK = null; render();
   kzLog('restore', Tf`${what}に戻しました（⌘Z でやり直せます。保存するまでファイルは変わりません）`);
   status(T('戻しました（保存するまでファイルは変わりません）'));
@@ -1552,7 +1684,7 @@ function logView() {
     return `<div class="le${e.id === logHl ? ' hl' : ''}" data-le="${e.id}"><span class="lt">${stampOf(e.at).slice(11)}</span><span class="lk ${c}">${T(k)}</span>${esc(e.text)}`
       + (ch.length ? `<ul>${ch.slice(0, 12).map(x => `<li>${esc(changeText({ ...x, id: '' }))}</li>`).join('')}${ch.length > 12 ? `<li>${Tf`ほか ${ch.length - 12} 件`}</li>` : ''}</ul>` : '')
       + (e.list?.length ? `<ul>${e.list.slice(0, 20).map(t => `<li>${esc(t)}</li>`).join('')}${e.list.length > 20 ? `<li>${Tf`ほか ${e.list.length - 20} 件`}</li>` : ''}</ul>` : '')
-      + (e.before ? `<div class="acts"><button class="btn" data-cmp="${e.id}">${T('点線で比べる')}</button>${LIVE() ? `<button class="btn" data-back="${e.id}">${T('書き換えの前に戻す')}</button>` : ''}</div>` : '')
+      + (e.before ? `<div class="acts"><button class="btn" data-cmp="${e.id}">${T('重ねて比べる')}</button>${LIVE() ? `<button class="btn" data-back="${e.id}">${T('書き換えの前に戻す')}</button>` : ''}</div>` : '')
       + `</div>`;
   };
   const bks = bkList === null ? '' : bkList.length ? bkList.map((b, i) => `<div class="bk"><span class="n" title="${esc(b.name)}">${esc(b.name.replace(/\.kizami$/, ''))}</span><button class="btn" data-bk="${i}" data-a="cmp">${T('比べる')}</button>${LIVE() ? `<button class="btn" data-bk="${i}" data-a="restore">${T('戻す')}</button>` : ''}</div>`).join('')
@@ -1588,7 +1720,7 @@ function backupLoaded(name, act, text) {
 function ganttReload(json) {
   let d; try { d = JSON.parse(json); } catch { d = null; }
   if (!d || !Array.isArray(d.rows)) { externalBroken(T('中身が Kizami のファイルの形ではありません')); return; }
-  normalize(d); delete d._calAdded;
+  normalize(d); delete d._calAdded; d.docId ||= doc.docId;
   const sl = wrap.scrollLeft, st = wrap.scrollTop, before = JSON.parse(JSON.stringify(doc));
   doc = d;
   hist.length = hpos + 1; hist.push(JSON.stringify(doc)); hpos = hist.length - 1;
@@ -1675,12 +1807,13 @@ function appUndo(redo) {
 function undo(redo) {
   const p = hpos + (redo ? 1 : -1);
   if (p < 0 || p >= hist.length) return;
-  hpos = p; doc = JSON.parse(hist[p]); doc.versions ||= []; doc.calendar ||= emptyCal(); doc.unit ||= 1; doc.cw ||= doc.dw; sel = null; selLink = null; render();
+  const view = pickView(doc);   // 取り消しても刻みは今のまま
+  hpos = p; doc = Object.assign(JSON.parse(hist[p]), view); doc.versions ||= []; doc.calendar ||= emptyCal(); doc.unit ||= 1; doc.cw ||= doc.dw; sel = null; selLink = null; render();
   clearTimeout(saveT); saveT = setTimeout(save, 300);
 }
 let stT; function status(s) { const el = document.getElementById('status'); el.textContent = s; clearTimeout(stT); stT = setTimeout(() => el.textContent = '', 1500); }
 
-/* ---------- 版（基準・リスケ）。表示しているもの（viewK）と比べる相手（cmpK）は 'live'＝今の計画 か 版の id ---------- */
+/* ---------- 版（基準・計画変更）。表示しているもの（viewK）と比べる相手（cmpK）は 'live'＝今の計画 か 版の id ---------- */
 let viewK = 'live', cmpK = null, altT = null;
 let tempVers = [];   // 比べるためだけの一時の版（外からの書き換えの前・控え）。ファイルには入らない
 const verById = id => doc.versions.find(v => v.id === id) || tempVers.find(v => v.id === id);
@@ -1717,11 +1850,11 @@ function calendarDiff(a, b) {
   const add = (x, y) => [...keys(y)].filter(k => !keys(x).has(k)).sort();
   const ranges = ks => { const r = []; for (const k of ks) { const n = toN(k), l = r.at(-1); if (l && n === l[1] + 1) l[1] = n; else r.push([n, n]); }
     return r.map(([s, e]) => s === e ? md(s) : md(s) + (EN ? '–' : '〜') + md(e)).join(T('、')); };
-  const parts = [[add(a.off, b.off), '会社の休みを足した'], [add(b.off, a.off), '会社の休みを外した'], [add(a.work, b.work), '出勤日にした'], [add(b.work, a.work), '出勤日を外した']];
-  for (const [ks, what] of parts) if (ks.length) out.push({ name: Tf`【会社カレンダー】${T(what)}：${ranges(ks)}（${ks.length} 日）`, kind: 'カレンダー' });
+  const parts = [[add(a.off, b.off), '休みを足した'], [add(b.off, a.off), '休みを外した'], [add(a.work, b.work), '出勤日にした'], [add(b.work, a.work), '出勤日を外した']];
+  for (const [ks, what] of parts) if (ks.length) out.push({ name: Tf`【稼働カレンダー】${T(what)}：${ranges(ks)}（${ks.length} 日）`, kind: 'カレンダー' });
   const ha = {}, hb = {};
   for (const y of Object.keys(a.holidays || {})) if (b.holidays?.[y]) { Object.assign(ha, a.holidays[y]); Object.assign(hb, b.holidays[y]); }
-  for (const [ks, what] of [[add(ha, hb), '祝日が増えた'], [add(hb, ha), '祝日が減った']]) if (ks.length) out.push({ name: Tf`【会社カレンダー】${T(what)}：${ranges(ks)}（${ks.length} 日）`, kind: 'カレンダー' });
+  for (const [ks, what] of [[add(ha, hb), '祝日が増えた'], [add(hb, ha), '祝日が減った']]) if (ks.length) out.push({ name: Tf`【稼働カレンダー】${T(what)}：${ranges(ks)}（${ks.length} 日）`, kind: 'カレンダー' });
   return out;
 }
 const latest = () => doc.versions.at(-1);
@@ -1920,12 +2053,12 @@ function render() {
   if (R1 - R0 + 1 < need && !exporting) R1 = R0 + need - 1;
   if (doc.unit === 'm') { const f = dateOf(R1); R1 = Math.round(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + 1, 0) / DAY); }
   const dw = doc.dw, days = R1 - R0 + 1, TW = tableW(), CW = days * dw;
-  $('title').value = doc.title;
+  showTitle();
   $('sheet').style.width = TW + CW + 'px';
   document.documentElement.style.setProperty('--tw', TW + 'px');
 
   // 列の見出し
-  $('headL').innerHTML = colsNow().map((c, k) => `<div class="hc" data-c="${c.k}" style="width:${c.w}px" title="${c.k === 'days' ? T('稼働日数（土日・祝日・会社カレンダーの休みを除く）') : c.k === 'diff' ? T('終了日のずれ') : c.k === 'plan' ? T('予定数：見積もりの稼働日数（メモ）。今の線のほうが長いと赤、短いとオレンジ') : c.k === 'act' ? T('実績数：実績の稼働日数（終わっていなければ今日まで）') : c.k === 'done' ? kt(T('完了（⇧⌘H で完了したものを隠す）')) : ''}">${c.k === 'days' ? T('日数') : T(c.label)}${(c.k === 'name' || c.k === 'owner') && !exporting ? `<span class="flt${(c.k === 'name' ? filt.text.trim() : filt.owners) ? ' on' : ''}" data-f="${c.k}" title="${c.k === 'name' ? kt(T('項目で絞り込む（⌘F）')) : T('担当で絞り込む')}"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M1.5 2h9L7 6.3V10L5 9V6.3z" fill="currentColor"/></svg></span>` : ''}<span class="grip" data-k="${k}"></span></div>`).join('');
+  $('headL').innerHTML = colsNow().map((c, k) => `<div class="hc" data-c="${c.k}" style="width:${c.w}px" title="${c.k === 'days' ? T('稼働日数（土日・祝日・稼働カレンダーの休みを除く）') : c.k === 'diff' ? T('終了日のずれ') : c.k === 'plan' ? T('予定数：見積もりの稼働日数（メモ）。今の線のほうが長いと赤、短いとオレンジ') : c.k === 'act' ? T('実績数：実績の稼働日数（終わっていなければ今日まで）') : c.k === 'done' ? kt(T('完了（⇧⌘H で完了したものを隠す）')) : ''}">${c.k === 'days' ? T('日数') : T(c.label)}${(c.k === 'name' || c.k === 'owner') && !exporting ? `<span class="flt${(c.k === 'name' ? filt.text.trim() : filt.owners) ? ' on' : ''}" data-f="${c.k}" title="${c.k === 'name' ? kt(T('項目で絞り込む（⌘F）')) : T('担当で絞り込む')}"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M1.5 2h9L7 6.3V10L5 9V6.3z" fill="currentColor"/></svg></span>` : ''}<span class="grip" data-k="${k}"></span></div>`).join('');
   $('headL').style.width = TW + 'px';
 
   // 日付の見出し（月・日・曜日）と背景の列
@@ -2053,7 +2186,7 @@ function render() {
     const nextX = b => { let m = Infinity; for (const o of r.bars) if (o !== b && toN(o.s) > toN(b.e)) m = Math.min(m, X(toN(o.s))); return m; };
     if (!kids || isCol(r)) for (const b of (kids ? [] : r.bars)) lane += barHTML(b, nextX(b), r);
     if (kids && !isCol(r)) for (const b of r.bars) lane += barHTML(b, nextX(b), r);
-    if (C2 && !kids) {   // 比べる相手の位置を点線で・ずれの札
+    if (C2 && !kids) {   // 比べる相手の位置を細い枠で・ずれの札
       for (const b of r.bars) {
         const o = cmpBars.get(b.id);
         if (!o) { lane += `<span class="diff new" style="left:${X(toN(b.e)) + dw + (b.ms ? 6 : 4)}px">${T('新')}</span>`; continue; }
@@ -2202,7 +2335,7 @@ function pushFrom(D = S(), fixed = new Set(), from = null) {
       const a = map.get(l.a), b = map.get(l.b); if (!a || !b || fixed.has(b)) continue;
       let need = nextWork(toN(a.e)); for (let k = 0; k < (l.lag || 0); k++) need = nextWork(need);   // lag＝間に空ける稼働日
       const gap = need - toN(b.s);
-      if (gap > 0) { b.s = toS(toN(b.s) + gap); b.e = toS(toN(b.e) + gap); moved.add(b.id); changed = true; }
+      if (gap > 0) { shiftBar(b, gap); moved.add(b.id); changed = true; }
     }
     if (!changed) break;
   }
@@ -2320,7 +2453,7 @@ addEventListener('pointermove', e => {
     if (drag.el) drag.el.style.left = drag.l0 + dd * dw + 'px';
     const own = new Set(drag.bars.map(x => x[0]));
     restoreBars(drag.snap, own);
-    for (const [b, s, en] of drag.bars) { b.s = toS(s + dd); b.e = toS(en + dd); }
+    for (const [b, s, en] of drag.bars) { const [ns, ne] = shiftSpan(s, en, dd, b.ms); b.s = toS(ns); b.e = toS(ne); }
     drag.pushed = e.altKey ? new Set() : pushFrom(S(), own);
     for (const id of [...drag.pushed]) if ([...own].some(b => b.id === id)) drag.pushed.delete(id);
     placeBars();
@@ -2330,7 +2463,7 @@ addEventListener('pointermove', e => {
     return;
   }
   let s = drag.s, en = drag.e;
-  if (drag.mode === 'move') { s += dd; en += dd; }
+  if (drag.mode === 'move') [s, en] = shiftSpan(s, en, dd, drag.b.ms);
   else if (drag.mode === 'l') s = Math.min(drag.s + dd, en);
   else en = Math.max(drag.e + dd, s);
   restoreBars(drag.snap, new Set([drag.b]));
@@ -2401,6 +2534,18 @@ $('rows').addEventListener('dblclick', e => {
   const t = e.target.closest('.t[contenteditable=false]');
   if (t && LIVE()) { e.preventDefault(); rowSel = null; focusCell(+t.dataset.i, t.dataset.k); }
 });
+/* .kizami を窓に落としたら開く（Windows。ファイルの場所は画面から読めないので、ファイルごとアプリに渡す） */
+if (window.chrome?.webview?.postMessageWithAdditionalObjects) {
+  const isFile = e => e.dataTransfer?.types.includes('Files');
+  addEventListener('dragover', e => { if (isFile(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  addEventListener('drop', e => {
+    if (!isFile(e)) return;
+    e.preventDefault();
+    const f = [...e.dataTransfer.files].find(x => /\.kizami$/i.test(x.name));
+    if (f) chrome.webview.postMessageWithAdditionalObjects({ op: 'dropOpen' }, [f]);
+    else status(T('開けるのは .kizami のファイルです'));
+  });
+}
 // 矢印のクリック
 $('links').addEventListener('pointerdown', e => {
   if (!e.target.classList.contains('hit')) return;
@@ -2415,9 +2560,10 @@ $('links').addEventListener('pointerdown', e => {
 function addWork(s, n) { n = Math.max(1, n | 0); let c = 0; for (let d = s; d < s + 3000; d++) { if (!isOff(d)) c++; if (c >= n) return d; } return s; }
 let inspOpen = false;
 try { inspOpen = localStorage.getItem('gantt-insp') === '1'; } catch {}
-function setInsp(on) { inspOpen = on; try { localStorage.setItem('gantt-insp', on ? '1' : '0'); } catch {} $('insp').classList.toggle('open', on); $('inspBtn').classList.toggle('on', on); renderInsp(true); }
+// 右の欄を出す・しまう。カレンダーのボタンの「押された」表示もここでそろえる（詳細・× で閉じると renderInsp が途中で戻るので、残っていた）
+function setInsp(on) { inspOpen = on; try { localStorage.setItem('gantt-insp', on ? '1' : '0'); } catch {} $('insp').classList.toggle('open', on); $('inspBtn').classList.toggle('on', on); $('calBtn').classList.toggle('on', on && inspMode === 'cal'); renderInsp(true); }
 function toggleInsp() { setInsp(!inspOpen); }
-/* ---------- カレンダー（⌥⌘K）：月ごと。祝日・土日・このファイルの会社の休み・出勤日、開始・納期・マイルストーンの印。日付を押すとそこへ ---------- */
+/* ---------- カレンダー（⌥⌘K）：月ごと。祝日・土日・このファイルの休みにした日・出勤日、開始・納期・マイルストーンの印。日付を押すとそこへ ---------- */
 let calYM = (() => { const d = dateOf(todayN); return [d.getUTCFullYear(), d.getUTCMonth()]; })();
 /* 右の欄のタブを開く（欄が隠れていれば出す）。もう開いていれば閉じる（⌥⌘K・⌥⌘L・ボタン） */
 function openTab(m, toggle) {
@@ -2450,16 +2596,16 @@ function renderCalPanel(P) {
     if (!other && isOff(n)) off++;
     const cls = ['d', wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', nat ? 'hol' : '', C.off[key] ? 'off' : '', C.work[key] ? 'work' : '', other ? 'other' : '', n === todayN ? 'is-today' : ''].filter(Boolean).join(' ');
     const dot = key === pj.end ? '<i class="dl"></i>' : key === pj.start ? '<i class="st"></i>' : ms.has(key) ? '<i class="ms"></i>' : '';
-    const tip = [key, nat, C.off[key] && (T(C.off[key]) || T('会社の休み')), C.work[key] && T('出勤日'), key === pj.start && T('開始'), key === pj.end && T('納期'), ms.get(key)].filter(Boolean).join(' ');
+    const tip = [key, nat, C.off[key] && (T(C.off[key]) || T('休みにした日')), C.work[key] && T('出勤日'), key === pj.start && T('開始'), key === pj.end && T('納期'), ms.get(key)].filter(Boolean).join(' ');
     g += `<div class="${cls}" data-n="${n}" title="${esc(tip)}">${d.getUTCDate()}${dot}</div>`;
   }
-  // その月の祝日・会社の休み・出勤日・開始・納期・マイルストーン
+  // その月の祝日・休みにした日・出勤日・開始・納期・マイルストーン
   const list = [];
   for (let n = first; n < first + days; n++) {
     const key = toS(n), nat = nationalOf(n);
     if (C.work[key]) list.push([n, 'wk', T('出勤日')]);
     else if (nat) list.push([n, '', nat]);
-    else if (C.off[key]) list.push([n, '', C.off[key] === '休み' ? T('会社の休み') : T(C.off[key])]);
+    else if (C.off[key]) list.push([n, '', C.off[key] === '休み' ? T('休みにした日') : T(C.off[key])]);
     if (key === pj.start) list.push([n, 'ev', T('開始')]);
     if (key === pj.end) list.push([n, 'ev', T('納期')]);
     if (ms.has(key)) list.push([n, 'ev', '◆ ' + ms.get(key)]);
@@ -2657,7 +2803,10 @@ function barDetail(id) {
   const apply = src => {
     b.label = $('pl').value; row.owner = $('po').value;
     const s = $('ps').value;
+    // 開始を打ち替えたら、稼働日数はそのまま終了がついてくる（長さを変えるのは終了か日数の欄）
+    const keep = src === 'ps' && s && s !== b.s && !b.ms ? [workdays(toN(b.s), toN(b.e)), toN(b.e) - toN(b.s)] : null;
     if (s) b.s = s;
+    if (keep) $('pe').value = toS(keep[0] ? addWork(toN(b.s), keep[0]) : toN(b.s) + keep[1]);
     if (b.ms) b.e = b.s;
     else if (src === 'pw') b.e = toS(addWork(toN(b.s), +$('pw').value));
     else { const en = $('pe').value; b.e = en && en >= b.s ? en : b.s; }
@@ -2706,7 +2855,7 @@ function projectSummary() {
   const left = pe !== null ? (pe >= todayN ? workdays(todayN, pe) : -workdays(pe + 1, todayN)) : null;
   const over = pe !== null && e > -Infinity ? e - pe : null;
   p.innerHTML = inspHead() + `
-    <div class="big">${esc(doc.title || T('（名前なし）'))}</div>
+    <div class="big">${esc((doc.title || '').trim() || T('（名前なし）'))}</div>
     <div class="kv">
       <span class="k">${T('工期')}</span><span>${ps !== null && pe !== null ? Tf`${md(ps)} 〜 ${md(pe)}（${workdays(ps, pe)} 稼働日）` : '<span class="mut">' + T('未設定') + '</span>'}</span>
       <span class="k">${T('納期まで')}</span><span>${left === null ? '<span class="mut">—</span>' : left >= 0 ? Tf`あと <b>${left}</b> 稼働日` : `<b class="late">${Tf`${-left} 稼働日 過ぎています`}</b>`}</span>
@@ -2716,7 +2865,7 @@ function projectSummary() {
       ${doc.versions.some(v => v.project?.end) ? `<span class="k">${T('納期の変化')}</span><span>${[...doc.versions.filter(v => v.project?.end).map(v => `${esc(v.name)} ${md(toN(v.project.end))}`), ...(viewK === 'live' && pj.end ? [Tf`今 <b>${md(toN(pj.end))}</b>`] : [])].join(' → ')}</span>` : ''}
       <span class="k">${T('遅れている作業')}</span><span>${(() => { const L = lateRows(); return L.length ? `<b class="late">${Tf`${L.length} 件`}</b>${COLON}${L.slice(0, 6).map(([r]) => Tf`${esc(r.name)}（${Math.round(-progressDev(r))} 日）`).join(T('、'))}${L.length > 6 ? T(' ほか') : ''}` : T('ありません'); })()}</span>
       <span class="k">${T('線の数')}</span><span>${n}</span>
-      <span class="k">${T('版')}</span><span>${doc.versions.length ? Tf`${doc.versions.length}（最後：${esc(latest().name)} ${latest().at}）` : '<span class="mut">' + T('基準はまだ') + '</span>'}</span>
+      <span class="k">${T('版')}</span><span>${doc.versions.length ? Tf`${doc.versions.length}（最後：${esc(latest().name)} ${vDay(latest())}）` : '<span class="mut">' + T('基準はまだ') + '</span>'}</span>
     </div>
     <div class="act"><button class="btn" id="psb">${T('プロジェクトの設定…')}</button></div>
     <p class="hint">${T('項目や線をクリックすると「選んだ項目」のタブにその詳細が出ます。')}</p>`;
@@ -2738,7 +2887,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => appl
 const themeNow = () => { try { return localStorage.getItem('gantt-theme') || 'auto'; } catch { return 'auto'; } };
 setTheme(themeNow());
 let setTab = 'project', calYear = new Date().getFullYear();
-/* 会社カレンダーの 1 日を切り替える：平日→休み・休み→平日、土日祝→出勤・出勤→元に */
+/* 稼働カレンダーの 1 日を切り替える：平日→休み・休み→平日、土日祝→出勤・出勤→元に */
 function toggleCal(n) {
   const c = doc.calendar, k = toS(n), weekendOrNational = dow(n) === 0 || dow(n) === 6 || !!nationalOf(n);
   if (c.off[k]) delete c.off[k];
@@ -2759,7 +2908,7 @@ function yearCal(y) {
       const n = first + d, wd = dow(n), nat = nationalOf(n), k = toS(n);
       const C = CAL(), cls = C.work[k] ? 'work' : C.off[k] ? 'off' : nat ? 'hol' : (wd === 0 || wd === 6) ? 'wk' : '';
       if (isOff(n)) offN++;
-      cells += `<button class="cd ${cls}${n === todayN ? ' td' : ''}" data-day="${n}" title="${k}${nat ? ' ' + nat : ''}${C.off[k] ? ' ' + T('会社の休み') : ''}${C.work[k] ? ' ' + T('出勤日') : ''}">${d + 1}</button>`;
+      cells += `<button class="cd ${cls}${n === todayN ? ' td' : ''}" data-day="${n}" title="${k}${nat ? ' ' + nat : ''}${C.off[k] ? ' ' + T('休みにした日') : ''}${C.work[k] ? ' ' + T('出勤日') : ''}">${d + 1}</button>`;
     }
     h += `<div class="mo"><div class="mh">${EN ? MON[m] : (m + 1) + T('月')} <span class="mut">${Tf`稼働 ${days - offN} 日`}</span></div><div class="mg">${cells}</div></div>`;
   }
@@ -2769,7 +2918,7 @@ function yearCal(y) {
 function exportCalendar() {
   const c = doc.calendar;
   const text = JSON.stringify({ kizamiCalendar: 1, title: doc.title || '', off: c.off, work: c.work }, null, 2);
-  const name = (doc.title ? doc.title + '_' : '') + T('会社カレンダー') + '.kizamical';
+  const name = (doc.title ? doc.title + '_' : '') + T('稼働カレンダー') + '.kizamical';
   if (APP) { window.webkit.messageHandlers.gantt.postMessage({ op: 'saveFile', name, text, kind: 'calendar' }); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click();
@@ -2811,15 +2960,55 @@ function calendarFileLoaded(text, name) {
   status(T('カレンダーを読み込みました'));
 }
 /* AI 向けの説明（Markdown）を書き出す：保存先は人が選ぶ（.kizami と同じフォルダーに置くと、AI が読める） */
-const AI_GUIDE_REV = 5;   // 説明書の中身を変えたら上げる（1：最初・2：祝日など 7 項目・3：外の変更に気づく・決まりの確かめ・控え・4：記録.log・検査結果.txt・5：矢印の lag・付箋は行にくっつく・マイルストーンはダブルクリック）
+const AI_GUIDE_REV = 8;   // 説明書の中身を変えたら上げる（1：最初・2：祝日など 7 項目・3：外の変更に気づく・決まりの確かめ・控え・4：記録.log・検査結果.txt・5：矢印の lag・付箋は行にくっつく・マイルストーンはダブルクリック・7：未保存でも失われないこと・検査結果ができる時・線を子に分ける手順・比べるときに無視するもの・8：書き出す説明書にフルパスを書かない）
+/* AI 向けの説明。控えの場所はアプリが教えてくれる（Mac はまだファイルのとなり）。
+   share＝ファイルに書き出すとき：説明書は人に渡るフォルダーに置くので、フルパス（ユーザー名・会社名）は書かず、控えのフォルダーから下だけにする */
+function aiGuideText(at, share) {
+  let bk = window.KIZAMI_BACKUP_DIR || (EN ? 'Kizami Backups/<file name>/ (next to the file)' : 'ファイルのとなりの Kizami の控え/＜ファイル名＞/');
+  if (share && window.KIZAMI_BACKUP_DIR) bk = bk.split(/[\\/]/).filter(Boolean).slice(-2).join('/') + '/';
+  return $(EN ? 'aiGuideEn' : 'aiGuideJa').textContent.trim().replace('{{VERSION}}', window.KIZAMI_VERSION || '?').replace('{{REV}}', AI_GUIDE_REV).replace('{{AT}}', at).replaceAll('{{BACKUP}}', () => bk);
+}
 function exportAiGuide() {
   const d = new Date(), at = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const text = $(EN ? 'aiGuideEn' : 'aiGuideJa').textContent.trim().replace('{{VERSION}}', window.KIZAMI_VERSION || '?').replace('{{REV}}', AI_GUIDE_REV).replace('{{AT}}', at) + '\n';
+  const text = aiGuideText(at, true) + '\n';
   const name = EN ? 'Kizami_Guide_for_AI.md' : 'Kizami_AI向けの説明.md';
   if (APP) { window.webkit.messageHandlers.gantt.postMessage({ op: 'saveFile', name, text, kind: 'md' }); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* ---------- 設定の「控え」：場所と、控えが何なのかの説明（アプリだけ） ---------- */
+const L = (ja, en) => EN ? en : ja;
+let backupRoot = '';
+function backupInfo(path) { backupRoot = path; const el = $('bkpath'); if (el) el.textContent = path; }
+function backupTabHTML() {
+  return `<div style="display:flex;align-items:center;gap:12px;margin-top:4px"><b>${L('控え（バックアップ）', 'Backups')}</b><span style="flex:1"></span><button class="btn" id="bkwhat">${L('？ これは何？', '? What is this?')}</button></div>
+    <p class="hint">${L('チャートの前の状態を、自動で残しています。', 'Kizami keeps earlier versions of your charts automatically.')}</p>
+    <label>${L('場所', 'Location')}</label>
+    <p id="bkpath" style="user-select:text;word-break:break-all;margin:4px 0 10px">${esc(backupRoot)}</p>
+    <div style="display:flex;gap:8px"><button class="btn" id="bkopen">${L('フォルダーを開く', 'Open Folder')}</button><button class="btn" id="bkchange">${L('場所を変える…', 'Change Location…')}</button></div>`;
+}
+function backupHelp() {
+  const sec = (h, body) => `<p style="margin:12px 0 4px"><b>${h}</b></p>${body}`;
+  const list = a => `<ul style="margin:0;padding-left:20px;line-height:1.7">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const when = WIN ? L('開いたとき、保存の前と後', 'When you open a chart, and before and after each save')
+    : L('開いたとき、直し始めたとき（その後は 10 分おき）、閉じるとき', 'When you open a chart, when you start editing (then every 10 minutes), and when you close it');
+  const sync = WIN ? L('控えの場所が OneDrive などと同期していると、控えと AI との会話も同期されます', 'If the folder is synced (OneDrive etc.), your backups and AI conversations are synced too')
+    : L('控えの場所が iCloud Drive などと同期していると、控えと AI との会話も同期されます', 'If the folder is synced (iCloud Drive etc.), your backups and AI conversations are synced too');
+  const g = $('dlg');
+  g.innerHTML = `<div class="dbox mid"><h3>${L('控え（バックアップ）について', 'About Backups')}</h3>
+    <div style="max-height:60vh;overflow:auto;user-select:text;line-height:1.6">
+    <p style="margin:0">${L('Kizami は、チャートの控えを自動で残します。間違えて直したときや、ファイルを上書きしてしまったときに、前の状態に戻せます。', 'Kizami keeps backups of your charts automatically, so you can go back after a wrong edit or an overwritten file.')}</p>
+    ${sec(L('どこにできる？', 'Where are they?'), `<p style="margin:0;word-break:break-all">${esc(backupRoot)}<br>${L('この中に、チャートごとに「ファイル名_英数字」のフォルダーができます。', 'Inside, each chart has its own folder named “file name_code”.')}</p>`)}
+    ${sec(L('いつ残る？', 'When are they made?'), list([when, L('AI やほかのアプリがファイルを書き換えたとき', 'When an AI or another app changes the file')]))}
+    ${sec(L('何が入っている？', 'What is inside?'), list([L('日時のついた控え（.kizami）', 'Dated copies of the chart (.kizami)'), L('変更の記録（記録.log）と検査結果', 'A change log and check results'), L('AI との会話（AIとの会話.md）', 'Your conversations with the AI (chat.md)')]))}
+    ${sec(L('戻すには', 'To go back'), `<p style="margin:0">${L('右の詳細欄の「記録」タブから、控えを選んで見比べたり戻したりします。', 'Open the “Log” tab in the side panel, then compare with a backup or restore it.')}</p>`)}
+    ${sec(L('できること', 'You can'), list([L('控えの場所を変える（設定の「控え」）', 'Change where backups are kept (Settings › Backups)')]))}
+    ${sec(L('できないこと', 'You cannot'), list([L('控えを作らないようにすることはできません', 'Turn backups off'), L('場所を変えても、前の控えは移動しません', 'Move earlier backups by changing the location'), L('チャートごとに別の場所は指定できません', 'Choose a different location for each chart')]))}
+    ${sec(L('知っておいてほしいこと', 'Good to know'), list([L('古い控えは自動で整理します（今日の分は全部、30 日前までは 1 日 1 つ、それより古いものは削除）', 'Old backups are tidied automatically: all of today’s, one per day for 30 days, older ones are deleted'), sync, L('.kizami を人に渡しても、控えと会話は渡りません', 'Sharing a .kizami file does not share its backups or conversations')]))}
+    </div>
+    <div class="act"><span></span><button class="btn prim" id="bkback">${L('戻る', 'Back')}</button></div></div>`;
+  $('bkback').onclick = () => openSettings('backup');
 }
 function openSettings(tab) {
   if (tab) setTab = tab;
@@ -2827,8 +3016,8 @@ function openSettings(tab) {
   const pj = doc.project, g = $('dlg');
   const ps = pj.start ? toN(pj.start) : null, pe = pj.end ? toN(pj.end) : null;
   g.innerHTML = `<div class="dbox set"><h3>${T('設定')}</h3>
-    <div class="tabs">${[['project', T('プロジェクト')], ['members', T('担当者')], ['off', T('会社カレンダー')], ['look', T('外観')], ['chart', T('チャート')]].map(([k, n]) => `<button data-t="${k}" class="${setTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <p class="hint">${setTab === 'look' || setTab === 'chart' ? T('アプリ全体の設定です（全部のプロジェクトで同じ）。') : setTab === 'off' ? T('このファイルのカレンダーです。ファイルに入っているので、誰が開いても同じ稼働日数になります。') : T('このファイル（プロジェクト）だけの設定です。')}</p>
+    <div class="tabs">${[['project', T('プロジェクト')], ['members', T('担当者')], ['off', T('稼働カレンダー')], ['look', T('外観')], ['chart', T('チャート')], ...(APP ? [['backup', L('控え', 'Backups')]] : [])].map(([k, n]) => `<button data-t="${k}" class="${setTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <p class="hint">${setTab === 'look' || setTab === 'chart' || setTab === 'backup' ? T('アプリ全体の設定です（全部のプロジェクトで同じ）。') : setTab === 'off' ? T('このファイルのカレンダーです。ファイルに入っているので、誰が開いても同じ稼働日数になります。') : T('このファイル（プロジェクト）だけの設定です。')}</p>
     ${setTab === 'project' ? `
     <label>${T('プロジェクト名')}</label><input type="text" id="sn" value="${esc(doc.title || '')}" placeholder="${T('例：新しい基板の立ち上げ')}">
     <div class="row2"><div><label>${T('開始日')}</label><input type="date" id="ss" value="${pj.start || ''}"></div><div><label>納期</label><input type="date" id="se" value="${pj.end || ''}"></div></div>
@@ -2843,16 +3032,16 @@ function openSettings(tab) {
     <div class="calnav"><button class="btn" id="cy0">‹</button><b>${Tf`${calYear} 年`}</b><button class="btn" id="cy1">›</button>
       <span class="sp"></span><button class="btn" id="cnye" title="${Tf`${calYear} 年 12/29 〜 ${calYear + 1} 年 1/3`}">${T('年末年始を休みに')}</button><button class="btn" id="cobon" title="${Tf`${calYear} 年 8/13 〜 8/16`}">${T('お盆を休みに')}</button></div>
     <div class="ycal">${yearCal(calYear)}</div>
-    <div class="clg"><span><i class="k hol"></i>${T('祝日')}</span><span><i class="k off"></i>${T('会社の休み')}</span><span><i class="k wk"></i>${T('土日')}</span><span><i class="k work"></i>${T('出勤日')}</span>
+    <div class="clg"><span><i class="k hol"></i>${T('祝日')}</span><span><i class="k off"></i>${T('休みにした日')}</span><span><i class="k wk"></i>${T('土日')}</span><span><i class="k work"></i>${T('出勤日')}</span>
       <span class="mut">${T('平日を押すと休み、土日・祝日を押すと出勤日に。もう一度押すと元に戻ります。')}</span></div>
     <div class="calio">
-      <button class="btn" id="cimp">${T('読み込む…')}</button><button class="btn" id="cexp">${T('書き出す…')}</button>
+      <button class="btn" id="cimp">${T('ファイルから読み込む…')}</button><button class="btn" id="cexp">${T('ファイルに書き出す…')}</button>
       <span class="sp"></span>
-      <button class="btn" id="ctpl" title="${T('このカレンダーを、この PC で新しいファイルを作るときの見本にします')}">${T('この PC の見本にする')}</button>
-      <button class="btn" id="cfrom" title="${T('この PC の見本のカレンダーで、このファイルのカレンダーを置き換えます')}">${T('見本から入れる')}</button>
+      <button class="btn" id="ctpl" title="${T('このカレンダーをこの PC にテンプレートとして保存します。新しいファイルは、このカレンダーで始まります')}">${T('テンプレートとして保存')}</button>
+      <button class="btn" id="cfrom" title="${T('テンプレートのカレンダーで、このファイルのカレンダーを置き換えます')}">${T('テンプレートから読み込む')}</button>
     </div>
     <p class="hint">${T('読み込めるのは、書き出したカレンダー（.kizamical）と、Excel などで作った CSV（1 列目が日付、2 列目が名前。3 列目に「出勤」と書くと出勤日）です。')}</p>
-    ` : setTab === 'look' ? `
+    ` : setTab === 'backup' ? backupTabHTML() : setTab === 'look' ? `
     <label>${T('明るさ')}</label>
     <div class="radio">${[['auto', T('Mac に合わせる')], ['light', T('ライト')], ['dark', T('ダーク')]].map(([k, n]) => `<label><input type="radio" name="th" value="${k}" ${themeNow() === k ? 'checked' : ''}>${T(APP && !WIN ? n : n.replace('Mac', WIN ? 'Windows' : 'OS'))}</label>`).join('')}</div>
     <p class="hint">${T('PDF はいつも白地で書き出します。')}</p>
@@ -2899,6 +3088,13 @@ function openSettings(tab) {
     if ($('vbl')) $('vbl').onchange = e => { APPSET.barLabels = e.target.checked; saveAppSet(); applyView(); };
     if ($('vas')) $('vas').onchange = e => { APPSET.autoScroll = e.target.checked; saveAppSet(); };
     g.querySelectorAll('input[name=th]').forEach(r => r.onchange = () => setTheme(r.value)); g.querySelectorAll('input[name=df]').forEach(r => r.onchange = () => { APPSET.dateFmt = r.value; saveAppSet(); render(); }); return; }
+  if (setTab === 'backup') {
+    $('bkopen').onclick = () => window.webkit.messageHandlers.gantt.postMessage({ op: 'backupOpen' });
+    $('bkchange').onclick = () => window.webkit.messageHandlers.gantt.postMessage({ op: 'backupChange' });
+    $('bkwhat').onclick = backupHelp;
+    window.webkit.messageHandlers.gantt.postMessage({ op: 'backupInfo' });
+    return;
+  }
   const save = () => { commit(); render(); };
   if (setTab === 'off') {
     g.querySelector('.dbox').classList.replace('set', 'wide');
@@ -2910,8 +3106,8 @@ function openSettings(tab) {
     $('cobon').onclick = () => range(`${calYear}-08-13`, `${calYear}-08-16`);
     $('cexp').onclick = exportCalendar;
     $('cimp').onclick = importCalendar;
-    $('ctpl').onclick = () => { APPSET.off = { ...doc.calendar.off }; APPSET.work = { ...doc.calendar.work }; saveAppSet(); status(T('この PC の見本にしました（新しいファイルはこのカレンダーで始まります）')); };
-    $('cfrom').onclick = () => { if (!confirm(T('この PC の見本のカレンダーで、このファイルのカレンダーを置き換えますか？'))) return; const h = doc.calendar.holidays; doc.calendar = copyCal(APPSET); if (h) doc.calendar.holidays = h; commit(); render(); openSettings(); };
+    $('ctpl').onclick = () => { APPSET.off = { ...doc.calendar.off }; APPSET.work = { ...doc.calendar.work }; saveAppSet(); status(T('テンプレートとして保存しました（新しいファイルはこのカレンダーで始まります）')); };
+    $('cfrom').onclick = () => { if (!confirm(T('テンプレートのカレンダーで、このファイルのカレンダーを置き換えますか？'))) return; const h = doc.calendar.holidays; doc.calendar = copyCal(APPSET); if (h) doc.calendar.holidays = h; commit(); render(); openSettings(); };
     return;
   }
   doc.members ||= [];
@@ -2935,7 +3131,7 @@ function openSettings(tab) {
   $('mfrom').onclick = () => { for (const r of doc.rows) if (r.owner && !M.some(m => m.name === r.owner)) M.push({ name: r.owner, color: MCOLORS[M.length % MCOLORS.length] }); save(); openSettings(); };
     return;
   }
-  $('sn').oninput = () => { doc.title = $('sn').value; $('title').value = doc.title; };
+  $('sn').oninput = () => { doc.title = $('sn').value; showTitle(); };
   $('sn').onchange = save;
   $('ss').onchange = () => { pj.start = $('ss').value || undefined; if (pj.start && pj.end && pj.end < pj.start) pj.end = pj.start; save(); openSettings(); };
   $('se').onchange = () => { pj.end = $('se').value || undefined; save(); openSettings(); };
@@ -2962,10 +3158,10 @@ function renderVer() {
     const v = viewK !== 'live' && verById(viewK);
     bn.style.display = 'flex';
     bn.className = viewK === 'live' ? '' : 'frozen';
-    bn.innerHTML = (v ? Tf`<b>「${esc(v.name)}」</b>（${v.at} に記録）を表示中・読むだけ` + (v.reason ? `<span class="why">${Tf`理由：${esc(v.reason)}`}</span>` : '') : T('<b>今の計画</b>を表示中'))
+    bn.innerHTML = (v ? Tf`<b>「${esc(v.name)}」</b>（${vWhen(v)}）を表示中・読むだけ` + (v.reason ? `<span class="why">${Tf`理由：${esc(v.reason)}`}</span>` : '') : T('<b>今の計画</b>を表示中'))
       + (() => { const a = (src(cmpK) || {}).project?.end, b2 = (S().project || {}).end; if (!cmpK || !a || !b2 || a === b2) return ''; const d = slip(toN(a), toN(b2));
           return `<span class="dlchg">${Tf`納期：${md(toN(a))} → ${md(toN(b2))}`}${EN ? ' (' : '（'}<b class="${d > 0 ? 'late' : 'early'}">${d > 0 ? '+' : '−'}${Tf`${Math.abs(d)}日`}</b>${EN ? ')' : '）'}</span>`; })()
-      + (cmpK ? `<span class="lg"><i class="g"></i>${Tf`点線＝「${esc(nameOf(cmpK))}」の位置`} <i class="b late">+</i>${T('遅れ')} <i class="b early">−</i>${T('早まり')}</span><button class="btn" id="flipB">${T('⇄ 入れ替える')} <kbd>Space</kbd></button>` : '')
+      + (cmpK ? `<span class="lg"><i class="g"></i>${Tf`細い枠＝「${esc(nameOf(cmpK))}」の位置`} <i class="b late">+</i>${T('遅れ')} <i class="b early">−</i>${T('早まり')}</span><button class="btn" id="flipB">${T('⇄ 入れ替える')} <kbd>Space</kbd></button>` : '')
       + (v ? `<button class="btn" id="backLive">${T('今の計画に戻る')}</button>` : '');
     $('flipB') && ($('flipB').onclick = flip);
     $('backLive') && ($('backLive').onclick = () => { stopAlt(); viewK = 'live'; if (cmpK === 'live') cmpK = null; render(); });
@@ -3013,21 +3209,9 @@ $('rows').addEventListener('keydown', e => {
     if (editOrig && editOrig.i === i && editOrig.k === k) { S().rows[i][k] = editOrig.v; t.textContent = editOrig.v; }
     editOrig = null; t.blur(); renderEmpty(); return;
   }
-  // 空の行で Backspace：その行を消して上の行へ。押しっぱなしで上の項目名まで消さないように、
-  // 新しく押したとき（前の Backspace から 0.5 秒以上）だけ。消したあとはキーを離すまで Backspace を受けない
-  // （e.repeat は日本語入力が入っていると当てにならないことがある）
-  if (e.key === 'Backspace') {
-    if (bsHold) { e.preventDefault(); return; }
-    const fresh = !e.repeat && Date.now() - bsLast > 500; bsLast = Date.now();
-    if (fresh && t.textContent === '' && k === 'name' && !S().rows[i].bars.length && !hasKids(i) && S().rows.length > 1) {
-      e.preventDefault(); bsHold = true; const vis = visibleRows(), prev = vis[vis.indexOf(i) - 1];
-      S().rows.splice(i, 1); commit(); render(); if (prev !== undefined) focusCell(prev, 'name', true);
-    }
-  }
+  // Backspace は、編集中の行では文字を消すだけ（全部消えても編集のまま。やめるのは Esc）。
+  // 行を消す・上の行へ移ることはしない（上の項目名まで削らないように。行を消すのは行を選んで ⇧Backspace）
 });
-let bsLast = 0, bsHold = false;
-addEventListener('keyup', e => { if (e.key === 'Backspace') bsHold = false; });
-addEventListener('blur', () => { bsHold = false; });
 /* 一番下に項目を足す（深さは最後の行と同じ） */
 function addRowEnd() {
   if (!LIVE() || filterBlocked()) return;
@@ -3236,7 +3420,7 @@ $('rows').addEventListener('contextmenu', e => {
     [T('下へ'), '⌥↓', () => { const j = moveRow(i, 1); commit(); render(); }],
     ...(!hasKids(i) ? ['-', [S().rows[i].ms ? T('ふつうの行に戻す') : T('マイルストーンの行にする'), '', () => setMsRow(i, !S().rows[i].ms)]] : []),
     ...(inLane && !hasKids(i) ? [[Tf`${md(day)} にマイルストーン ◆`, '', () => { S().rows[i].bars.push({ id: uid(), s: toS(day), e: toS(day), label: '', color: '#e83e8c', ms: true }); commit(); render(); }]] : []),
-    ...(inLane ? [[isOff(day) ? Tf`${md(day)} を稼働日にする（会社カレンダー）` : Tf`${md(day)} を休みにする（会社カレンダー）`, '', () => { toggleCal(day); render(); }]] : []),
+    ...(inLane ? [[isOff(day) ? Tf`${md(day)} を稼働日にする（稼働カレンダー）` : Tf`${md(day)} を休みにする（稼働カレンダー）`, '', () => { toggleCal(day); render(); }]] : []),
     '-',
     [T('行を削除（子も）'), '', () => { S().rows.splice(i, kidsEnd(i) - i); if (!S().rows.length) S().rows.push({ id: uid(), level: 0, name: '', owner: '', bars: [] }); commit(); render(); }],
   ]);
@@ -3255,12 +3439,12 @@ addEventListener('keydown', e => {
   if ((!APP || WIN) && e.metaKey && e.shiftKey && !e.altKey && e.code === 'KeyH') { e.preventDefault(); toggleHideDone(); return; }
   if ((!APP || WIN) && e.metaKey && !e.altKey && e.key === ',') { e.preventDefault(); if (editing) e.target.blur?.(); openSettings(); return; }
   if ((!APP || WIN) && e.metaKey && !e.altKey && (e.key === '/' || e.key === '?')) { e.preventDefault(); openHelp(); return; }
-  if ((!APP || WIN) && e.metaKey && e.altKey && ['KeyI', 'KeyK', 'KeyL', 'KeyM'].includes(e.code)) {
-    e.preventDefault(); ({ KeyI: toggleInsp, KeyK: toggleCalPanel, KeyL: toggleLog, KeyM: toggleMemo })[e.code](); return;
+  if ((!APP || WIN) && e.metaKey && e.altKey && ['KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyM'].includes(e.code)) {
+    e.preventDefault(); ({ KeyI: toggleInsp, KeyJ: () => toggleChat(), KeyK: toggleCalPanel, KeyL: toggleLog, KeyM: toggleMemo })[e.code](); return;
   }
   // Windows 版：ファイルの操作はアプリに頼む（Mac はメニューが受ける）
   if (WIN && e.metaKey && !e.altKey) {
-    const k = e.key.toLowerCase(), cmd = k === 'n' ? 'new' : k === 'o' ? 'open' : k === 's' ? (e.shiftKey ? 'saveAs' : 'save') : (k === 'e' && e.shiftKey) ? 'pdf' : null;
+    const k = e.key.toLowerCase(), cmd = k === 'n' ? 'new' : k === 'o' ? 'open' : k === 's' ? (e.shiftKey ? 'saveAs' : 'save') : (k === 'e' && e.shiftKey) ? 'pdf' : (k === 'w' && !e.shiftKey) ? 'close' : (k === 'q' && !e.shiftKey) ? 'quit' : null;
     if (cmd) { e.preventDefault(); window.webkit.messageHandlers.gantt.postMessage({ op: 'cmd', name: cmd }); return; }
   }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && !editing) { e.preventDefault(); return; }
@@ -3331,13 +3515,13 @@ addEventListener('keydown', e => {
   }
   if (multi.size && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.metaKey) {
     e.preventDefault(); const d = e.key === 'ArrowLeft' ? -1 : 1;
-    for (const r of S().rows) for (const b of r.bars) if (multi.has(b.id)) { b.s = toS(toN(b.s) + d); b.e = toS(toN(b.e) + d); }
+    for (const r of S().rows) for (const b of r.bars) if (multi.has(b.id)) shiftBar(b, d);
     pushFrom(S(), new Set(), [...multi]); commit(); render(); return;
   }
   if (sel && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault(); const [b] = findBar(sel), d = e.key === 'ArrowLeft' ? -1 : 1;
     if (e.shiftKey && !b.ms) { const en = toN(b.e) + d; if (en >= toN(b.s)) b.e = toS(en); }
-    else { b.s = toS(toN(b.s) + d); b.e = toS(toN(b.e) + d); }
+    else shiftBar(b, d);
     pushFrom(S(), new Set(), [b.id]); commit(); render(); return;
   }
   if (e.key === 'Enter' && sel) { const el = document.querySelector(`.bar[data-id="${sel}"]`); if (el) { e.preventDefault(); openPop(sel, el); } }
@@ -3661,9 +3845,9 @@ function openHelp() {
     <li>${T('<kbd>⌘</kbd>＋ホイール（ピンチ）で刻み（1日〜1か月）を切り替え')}</li>
     <li>${T('<kbd>Space</kbd>＋ドラッグ・中ボタン・日付の見出しをつかんで移動')}</li>
     <li>${T('⚡ 稲妻線：今日の時点の遅れ（赤）・進み（青）')}</li></ul>
-   ${PRO ? `   <h4>${T('版とリスケ（ISO）')}</h4><ul>
-    <li>${T('📌 基準を固定 → 動かしたら「リスケを記録」（理由つき）。納期も一緒に残る')}</li>
-    <li>${T('「比べる」で前の版を点線で重ねる。<kbd>Space</kbd> か「⇄ 交互に表示」で入れ替え')}</li>
+   ${PRO ? `   <h4>${T('版と計画変更（ISO）')}</h4><ul>
+    <li>${T('📌 基準を固定 → 動かしたら「計画変更を記録」（理由つき）。納期も一緒に残る')}</li>
+    <li>${T('「比べる」で前の版を細い枠で重ねる。<kbd>Space</kbd> か「⇄ 交互に表示」で入れ替え')}</li>
     <li>${T('「版」→「変更の一覧」をコピーすると Excel に貼れる')}</li></ul>` : ''}
    <h4>${T('付箋・PDF')}</h4><ul>
     <li>${T('🗒 付箋：ドラッグで移動・右下で大きさ・ダブルクリックで書く。形・色・PDF に含めるかは詳細欄で')}</li>
@@ -3739,7 +3923,8 @@ function renderEmpty() {
     <li>${T('右の空いた所を<b>横にドラッグ</b>して、線（予定）を引く')}</li>
     <li>${T('線をダブルクリックすると、右に詳細が出ます')}</li></ol>
     <div class="eb"><button class="btn prim" id="eStart">${T('項目を書く')}</button><button class="btn" id="eSample">${T('見本を入れてみる')}</button><button class="btn" id="eSet">${T('プロジェクトの設定…')}</button>${APP ? `<button class="btn" id="eOpen">${T('ファイルを開く…')}</button>` : ''}</div></div>`;
-  $('eStart').onclick = () => focusCell(0, 'name');
+  // 項目を書く：案内は閉じて（書いている所に重ならないように）、1 行目の項目名へ
+  $('eStart').onclick = () => { emptyClosed = true; renderEmpty(); focusCell(0, 'name'); };
   $('eSample').onclick = () => { const t = doc.title; const sm = sample(); doc.rows = sm.rows; doc.links = sm.links; if (!doc.members?.length) doc.members = sm.members; if (!t) doc.title = sm.title; commit(); render(); goToday(); };
   $('eSet').onclick = () => openSettings('project');
   $('eOpen') && ($('eOpen').onclick = () => window.webkit.messageHandlers.gantt.postMessage({ op: 'cmd', name: 'open' }));
@@ -3755,9 +3940,9 @@ function exportLayout() {
   document.documentElement.classList.add('export');
   const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const v = viewK !== 'live' && verById(viewK), unitName = unitLabel(doc.unit);
-  $('pdfHead').innerHTML = `<h1>${esc(doc.title || T('（名前なし）'))}</h1>
-    <div class="meta"><span>${v ? Tf`版：<b>${esc(v.name)}</b>（${v.at} に記録${v.reason ? T('・理由：') + esc(v.reason) : ''}）` : `<b>${T('今の計画')}</b>`}</span>
-    ${cmpK ? `<span class="lg"><i class="g"></i>${Tf`点線＝「${esc(nameOf(cmpK))}」の位置`} <i class="b late">+</i>${T('遅れ')} <i class="b early">−</i>${T('早まり')}</span>` : ''}
+  $('pdfHead').innerHTML = `<h1>${esc((doc.title || '').trim() || T('（名前なし）'))}</h1>
+    <div class="meta"><span>${v ? Tf`版：<b>${esc(v.name)}</b>（${vWhen(v)}${v.reason ? T('・理由：') + esc(v.reason) : ''}）` : `<b>${T('今の計画')}</b>`}</span>
+    ${cmpK ? `<span class="lg"><i class="g"></i>${Tf`細い枠＝「${esc(nameOf(cmpK))}」の位置`} <i class="b late">+</i>${T('遅れ')} <i class="b early">−</i>${T('早まり')}</span>` : ''}
     ${(S().project || {}).end ? `<span>${T('工期：')}${S().project.start ? md(toN(S().project.start)) + (EN ? ' – ' : ' 〜 ') : ''}${T('納期')} <b>${md(toN(S().project.end))}</b></span>` : ''}<span>${Tf`1マス：${unitName}`}</span>${filterOn() ? `<span>${T('絞り込み：')}<b>${esc(filterLabel())}</b></span>` : ''}<span>${Tf`書き出し：${stamp}`}</span></div>`;
   // 右にはみ出す名前（◆ の名前・線の右に出した名前・付箋・囲み）まで日付を足して描き直す（はみ出しが無くなるまで、最大 4 回）
   exportExtra = 0;
@@ -3820,14 +4005,25 @@ $('addMs').onclick = () => {
   S().rows[i].bars.push(b); sel = b.id; commit(); render();
   openPop(b.id, document.querySelector(`.bar[data-id="${b.id}"]`));
 };
-$('title').placeholder = T('チャートの名前');
-$('title').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); commit(); focusCell(visibleRows()[0] ?? 0, 'name'); } });
-$('title').oninput = e => { doc.title = e.target.value; };
-$('title').onchange = commit;
+// ツールバーのプロジェクト名：表示だけ。押すと設定の「プロジェクト」タブを開いて、名前の欄を選ぶ
+function showTitle() {
+  // 空白だけの名前（前の入力欄でスペースだけ入ったものなど）も「名前なし」として「名前を付ける…」を出す
+  const el = $('title'), name = (doc.title || '').trim();
+  el.textContent = name || T('名前を付ける…');
+  el.classList.toggle('empty', !name);
+  el.title = (name ? name + '\n' : '') + T('押すと設定で名前を変えられます');
+  // 右：工期（設定に入れてあるときだけ）。残りの日数は下の帯に出ているので、ここには出さない
+  const pj = S().project || {}, ps = pj.start ? toN(pj.start) : null, pe = pj.end ? toN(pj.end) : null;
+  const info = $('projInfo');
+  info.textContent = pe === null ? '' : ps !== null ? `${T('工期')}  ${Tf`${md(ps)} 〜 ${md(pe)}（${workdays(ps, pe)} 稼働日）`}` : `${T('納期')}  ${md(pe)}`;
+  info.title = T('押すとプロジェクトの設定を開きます');
+}
+$('title').onclick = () => { openSettings('project'); const n = $('sn'); if (n) { n.focus(); n.select(); } };
+$('projInfo').onclick = () => openSettings('project');
 if (APP) $('sample').style.display = 'none';
 $('sample').onclick = () => { if (confirm(T('見本のチャートに戻しますか？（今の中身は消えます。⌘Z で戻せます）'))) { doc = sample(); commit(); render(); goToday(); } };
 
-$('insp').classList.toggle('open', inspOpen); $('inspBtn').classList.toggle('on', inspOpen);
+$('insp').classList.toggle('open', inspOpen); $('inspBtn').classList.toggle('on', inspOpen); $('calBtn').classList.toggle('on', inspOpen && inspMode === 'cal');
 if (PRO) proInit();   // Pro：基準を固定・交互に表示のボタン
 /* 上の帯・下の帯の HTML に書いた文と説明を訳す（英語のとき） */
 if (EN) for (const el of document.querySelectorAll('#bar .btn, #bar .btn .tx, #sbHelp')) {
@@ -3835,6 +4031,239 @@ if (EN) for (const el of document.querySelectorAll('#bar .btn, #bar .btn .tx, #s
   if (el.title) el.title = T(el.title);
 }
 if (WIN) { document.documentElement.classList.add('win'); document.querySelectorAll('[title]').forEach(el => el.title = kt(el.title)); $('sbHelp').innerHTML = kt($('sbHelp').innerHTML).replace('Ctrl+/', 'F1'); }   // Windows は F1（Ctrl+/ も効く）
+/* ---------- AI と一緒に：会話のパネルと、AI（Kizami の MCP）からの読み書き ----------
+   アプリ（Mac）が Claude Code を後ろで動かす。Claude が触れるのは、この窓で開いているチャートだけ（読む・直す）。
+   AI が直したら：前の中身は控え（アプリ側）・⌘Z で戻せる・記録に「AI の変更」・下の帯でお知らせ */
+const aiText = () => JSON.stringify(doc, null, 2);
+async function aiRequest(op, a = {}) {
+  switch (op) {
+    case 'ping': return { ok: true };
+    case 'read': {
+      const r = selRow != null && doc.rows[selRow] ? doc.rows[selRow] : null;
+      return { title: doc.title || '', today: isoOf(new Date()), selectedRow: r ? { index: selRow, id: r.id || '', name: r.name || '' } : null,
+        json: aiText(), problems: checkDoc(doc) };
+    }
+    case 'guide':
+      return { text: aiGuideText(stampOf(new Date())) };
+    case 'edit': {
+      let t = aiText();
+      const edits = Array.isArray(a.edits) ? a.edits : [];
+      if (!edits.length) return { error: 'No edits. Pass edits: [{old_text, new_text}].' };
+      for (const [i, e] of edits.entries()) {
+        const o = String(e?.old_text ?? ''), n = String(e?.new_text ?? '');
+        if (!o) return { error: `Edit ${i + 1}: old_text is empty.` };
+        const at = t.indexOf(o);
+        if (at < 0) return { error: `Edit ${i + 1}: old_text was not found. Call kizami_read again and copy the text exactly (2-space indented JSON). Nothing was changed.` };
+        if (t.indexOf(o, at + 1) >= 0) return { error: `Edit ${i + 1}: old_text appears more than once. Include more surrounding text. Nothing was changed.` };
+        t = t.slice(0, at) + n + t.slice(at + o.length);
+      }
+      return aiApply(t, a.note);
+    }
+    case 'write': return aiApply(String(a.json ?? ''), a.note);
+    default: return { error: `Unknown request: ${op}` };
+  }
+}
+function aiApply(json, note) {
+  let d; try { d = JSON.parse(json); } catch (e) { return { error: 'The result is not valid JSON: ' + e.message + '. Nothing was changed.' }; }
+  if (!d || typeof d !== 'object' || !Array.isArray(d.rows)) return { error: 'The result has no "rows" array. Nothing was changed.' };
+  const t = document.activeElement?.closest?.('.t'); if (t) { t.blur(); commit(); }
+  normalize(d); delete d._calAdded; d.docId ||= doc.docId;
+  const sl = wrap.scrollLeft, st = wrap.scrollTop, before = JSON.parse(JSON.stringify(doc));
+  doc = d;
+  hist.length = hpos + 1; hist.push(JSON.stringify(doc)); hpos = hist.length - 1;
+  viewK = 'live'; cmpK = null; sel = null; selLink = null; selNote = null; multi = new Set(); rowSel = null;
+  if (selRow !== null && !doc.rows[selRow]) selRow = null;
+  R0 = undefined; render(); wrap.scrollLeft = sl; wrap.scrollTop = st;
+  clearTimeout(saveT); save();
+  const changes = diffOf(before, doc), why = String(note || '').slice(0, 200), n = aiChangeCount(before, doc);
+  const e = kzLog('ai', (why ? why + '　' : '') + Tf`AI が変えました（変わったところ ${n} 件）`, { changes, before });
+  const list = checkDoc(doc);
+  alertMsg(Tf`AI が変えました。変わったところ ${n} 件` + (list.length ? Tf`・決まりに合わないところ ${list.length} 件` : '') + kt(T('。⌘Z で前に戻せます')), e.id, list.length > 0);
+  return { ok: true, changes: n, problems: list };
+}
+/* AI が変えたところの数：行（足した・消した・どこかが変わった）と、行の外の項目（矢印・付箋・囲み・版・カレンダーなど）の変わった数。刻みは数えない */
+function aiChangeCount(a, b) {
+  const key = (r, i) => r?.id || '#' + i, A = new Map(), B = new Map();
+  (a.rows || []).forEach((r, i) => A.set(key(r, i), JSON.stringify(r)));
+  (b.rows || []).forEach((r, i) => B.set(key(r, i), JSON.stringify(r)));
+  let n = 0;
+  for (const [k, v] of B) if (A.get(k) !== v) n++;
+  for (const k of A.keys()) if (!B.has(k)) n++;
+  const skip = new Set(['rows', 'kizami', ...VIEW_KEYS]);
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (!skip.has(k) && JSON.stringify(a[k]) !== JSON.stringify(b[k])) n++;
+  return n;
+}
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const chatEl = $('chat'), chatLog = chatEl.querySelector('.clog'), chatIn = chatEl.querySelector('textarea'), chatGo = chatEl.querySelector('.go');
+let chatSession = '', chatBusy = false, chatCur = null;
+// 会話のパネルはアプリ（Mac・Windows）だけ。Claude Code が見つからなくてもボタンは出して、開いたら「はじめての準備」を出す
+const CHAT_OK = APP;
+let chatFound = !!window.KIZAMI_CHAT, chatCheckDone = null;
+document.documentElement.classList.toggle('chat-ok', CHAT_OK);
+/* アプリに claude をさがしなおしてもらう（返事は chatChecked） */
+function chatCheck() { return new Promise(res => { chatCheckDone = res; chatPost('chatCheck'); setTimeout(() => { if (chatCheckDone === res) { chatCheckDone = null; res(chatFound); } }, 8000); }); }
+function chatChecked(ok) { chatFound = !!ok; const f = chatCheckDone; chatCheckDone = null; f?.(chatFound); }
+/* はじめての準備：この PC に Claude Code が見つからないときに、会話のパネルに出す案内（Hikae・Kizami で同じ） */
+function chatSetupHTML(win) {
+  const cmd = win ? 'irm https://claude.ai/install.ps1 | iex' : 'curl -fsSL https://claude.ai/install.sh | bash';
+  const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return `<h3>${e(T('はじめての準備：Claude Code をつなぐ'))}</h3>
+  <p>${e(win ? T('この PC の Claude Code（Anthropic の AI）と話します。API キーの入力はいりません。Claude のアカウント（Pro・Max など）でログインして使います。') : T('この Mac の Claude Code（Anthropic の AI）と話します。API キーの入力はいりません。Claude のアカウント（Pro・Max など）でログインして使います。'))}</p>
+  <ol>
+    <li>${e(win ? T('PowerShell を開いて、次の 1 行を貼り付けて Enter（Claude Code を入れる）') : T('ターミナルを開いて、次の 1 行を貼り付けて Return（Claude Code を入れる）'))}
+      <div class="cmd"><code>${e(cmd)}</code><button data-copy="${e(cmd)}">${e(T('コピー'))}</button></div></li>
+    <li>${e(win ? T('PowerShell で claude と入れて Enter。画面の案内に沿ってログインする（WSL の中でログイン済みでも、こちらは別に必要）') : T('ターミナルで claude と入れて Return。画面の案内に沿ってログインする'))}</li>
+    <li>${e(T('済んだら、下の［もう一度さがす］を押す'))}</li>
+  </ol>
+  <div class="row"><button class="recheck">${e(T('もう一度さがす'))}</button><a href="https://code.claude.com/docs/ja/setup">${e(T('くわしい説明（Anthropic のページ）'))}</a><span class="msg"></span></div>`;
+}
+function chatCopyText(t) {
+  const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+  document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch {} a.remove();
+}
+function chatShowSetup() {
+  const box = chatEl.querySelector('.csetup');
+  box.innerHTML = chatSetupHTML(WIN);
+  box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { chatCopyText(b.dataset.copy); b.textContent = T('コピーしました'); });
+  box.querySelector('a').onclick = e => { e.preventDefault(); chatPost('openURL', { url: e.currentTarget.href }); };
+  box.querySelector('.recheck').onclick = async () => {
+    const msg = box.querySelector('.msg'); msg.textContent = T('さがしています…');
+    if (await chatCheck()) { document.documentElement.classList.remove('chat-setup'); chatCtx(); setTimeout(() => chatIn.focus(), 50); }
+    else msg.textContent = T('まだ見つかりません。インストールが終わっているか確かめてください');
+  };
+  document.documentElement.classList.add('chat-setup');
+}
+document.documentElement.style.setProperty('--chat-thinking', JSON.stringify(T('考えています…')));
+for (const el of chatEl.querySelectorAll('[title]')) el.title = T(el.title);
+chatEl.querySelector('b').textContent = T('AI と話す');
+chatEl.querySelector('.cnew').textContent = T('新しい会話');
+chatIn.placeholder = T(chatIn.placeholder);
+chatLog.dataset.empty = T(chatLog.dataset.empty);
+if (WIN) {   // Windows は PC・Ctrl+Z・Enter
+  chatLog.dataset.empty = chatLog.dataset.empty.replace('この Mac の', 'この PC の').replace('on this Mac', 'on this PC').replace('⌘Z', 'Ctrl+Z');
+  chatIn.placeholder = chatIn.placeholder.replace(/⇧Return/g, 'Shift+Enter').replace(/Return/g, 'Enter');
+}
+const chatPost = (op, o = {}) => window.webkit?.messageHandlers?.gantt?.postMessage({ op, ...o });
+function chatCtx() { chatEl.querySelector('.cctx').textContent = doc?.title ? Tf`「${doc.title}」について` : ''; }
+function toggleChat(on) {
+  if (!CHAT_OK) return;
+  on = on ?? !document.documentElement.classList.contains('chat-on');
+  document.documentElement.classList.toggle('chat-on', on);
+  if (on && !chatFound) { chatShowSetup(); chatCheck().then(ok => { if (ok) { document.documentElement.classList.remove('chat-setup'); chatIn.focus(); } }); return; }
+  if (on) { document.documentElement.classList.remove('chat-setup'); chatCtx(); setTimeout(() => chatIn.focus(), 50); chatLog.scrollTop = chatLog.scrollHeight; }
+}
+$('chatBtn').onclick = () => toggleChat();
+chatEl.querySelector('.cclose').onclick = () => toggleChat(false);
+chatEl.querySelector('.cnew').onclick = () => { if (chatBusy) return; chatSession = ''; chatLog.textContent = ''; chatIn.focus(); };
+(() => {
+  const set = h => { h = Math.round(Math.min(innerHeight * .75, Math.max(140, h))); document.documentElement.style.setProperty('--chat-h', `${h}px`); return h; };
+  const saved = +localStorage.getItem('kizami-chat-h'); if (saved) set(saved);
+  chatEl.querySelector('.grab').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const y0 = e.clientY, h0 = chatEl.offsetHeight, g = e.currentTarget; g.setPointerCapture(e.pointerId);
+    const mv = ev => set(h0 + (y0 - ev.clientY));
+    const up = ev => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); localStorage.setItem('kizami-chat-h', String(set(h0 + (y0 - ev.clientY)))); };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up);
+  });
+})();
+/* 返事の Markdown（文字はすべてエスケープしてから、決まった形だけタグにする） */
+function chatMd(md) {
+  const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const inl = s => e(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  const out = [], L = String(md).split('\n');
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (/^```/.test(l)) { const b = []; while (++i < L.length && !/^```/.test(L[i])) b.push(L[i]); out.push(`<pre><code>${e(b.join('\n'))}</code></pre>`); continue; }
+    if (/^\s*\|.*\|\s*$/.test(l)) {
+      const rows = []; while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rows.push(L[i++]); i--;
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      out.push('<table>' + body.map((r, k) => '<tr>' + cells(r).map(c => k === 0 && rows.length > 1 && /^\s*\|[\s:|-]+\|\s*$/.test(rows[1]) ? `<th>${inl(c)}</th>` : `<td>${inl(c)}</td>`).join('') + '</tr>').join('') + '</table>');
+      continue;
+    }
+    let m;
+    if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { out.push(`<h3>${inl(m[2])}</h3>`); continue; }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const ol = /^\s*\d+\./.test(l), items = [];
+      while (i < L.length && /^\s*([-*]|\d+\.)\s+/.test(L[i])) items.push(L[i++].replace(/^\s*([-*]|\d+\.)\s+/, '')); i--;
+      out.push(`<${ol ? 'ol' : 'ul'}>${items.map(x => `<li>${inl(x)}</li>`).join('')}</${ol ? 'ol' : 'ul'}>`); continue;
+    }
+    if (!l.trim()) continue;
+    const p = [l]; while (i + 1 < L.length && L[i + 1].trim() && !/^(```|#{1,4}\s|\s*([-*]|\d+\.)\s|\s*\|)/.test(L[i + 1])) p.push(L[++i]);
+    out.push(`<p>${p.map(inl).join('<br>')}</p>`);
+  }
+  return out.join('');
+}
+chatLog.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (a) { e.preventDefault(); chatPost('openURL', { url: a.href }); } });
+const chatScroll = () => { if (chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 80) chatLog.scrollTop = chatLog.scrollHeight; };
+function chatAdd(cls, text) { const m = document.createElement('div'); m.className = `m ${cls}`; if (text != null) m.textContent = text; chatLog.appendChild(m); chatLog.scrollTop = chatLog.scrollHeight; return m; }
+function chatSeg() { const d = document.createElement('div'); d.className = 'cseg'; d.dataset.md = ''; chatCur.appendChild(d); return d; }
+function chatSetBusy(b) { chatBusy = b; chatGo.textContent = b ? T('止める') : T('送る'); chatCur?.classList.toggle('busy', b); }
+function chatSend() {
+  if (chatBusy) { chatPost('chatStop'); return; }
+  const text = chatIn.value.trim(); if (!text) return;
+  chatAdd('u', text); chatIn.value = ''; chatGrow();
+  chatCur = chatAdd('a'); chatSeg(); chatSetBusy(true);
+  chatPost('chatSend', { text, session: chatSession });
+}
+function chatErr(msg) {
+  if (!chatCur) chatCur = chatAdd('a');
+  const d = document.createElement('div'); d.className = 'er';
+  d.textContent = { busy: T('まだ前の返事を書いています'), noclaude: (WIN ? T('Claude Code が見つかりません。PowerShell で claude が動くようにしてから、もう一度開いてください') : T('Claude Code が見つかりません。ターミナルで claude が動くようにしてから、もう一度開いてください')), start: T('Claude Code を動かせませんでした') }[msg]
+    || (/log ?in|auth|credential|401|403/i.test(msg) ? (WIN ? T('Claude Code にログインしていないようです。PowerShell で claude auth login を実行してから、もう一度送ってください（WSL の中のログインとは別です）。') : T('Claude Code にログインしていないようです。ターミナルで claude を起動してログインしてから、もう一度送ってください。')) + `\n(${msg})` : msg);
+  if (msg === 'noclaude') { chatFound = false; chatShowSetup(); }
+  chatCur.appendChild(d); chatScroll();
+}
+const TOOL_NAMES = { mcp__kizami__kizami_read: 'チャートを読んでいます', mcp__kizami__kizami_guide: 'ファイルの決まりを読んでいます', mcp__kizami__kizami_edit: 'チャートを直しています', mcp__kizami__kizami_write: 'チャートを書き直しています', WebSearch: 'Web で調べています', WebFetch: 'Web のページを読んでいます' };
+function chatEvent(e) {
+  if (!chatCur) chatCur = chatAdd('a');
+  switch (e.k) {
+    case 'session': chatSession = e.id || ''; break;
+    case 'text': { const last = chatCur.lastElementChild; if (!(last?.classList.contains('cseg') && !last.dataset.md)) chatSeg(); break; }
+    case 'delta': {
+      let seg = chatCur.lastElementChild; if (!seg?.classList.contains('cseg')) seg = chatSeg();
+      seg.dataset.md += e.text || '';
+      if (!seg._raf) seg._raf = requestAnimationFrame(() => { seg._raf = 0; seg.innerHTML = chatMd(seg.dataset.md); chatScroll(); });
+      break;
+    }
+    case 'tool': {
+      const d = document.createElement('div'); d.className = 'tl'; d.textContent = T(TOOL_NAMES[e.name] || 'AI が道具を使っています');
+      const last = chatCur.lastElementChild;
+      if (last?.classList.contains('cseg') && !last.dataset.md) last.before(d); else chatCur.appendChild(d);
+      chatScroll(); break;
+    }
+    case 'done': if (e.session) chatSession = e.session; if (e.error) chatErr(String(e.error)); chatEnd(); break;
+    case 'stopped': { const d = document.createElement('div'); d.className = 'tl'; d.textContent = T('止めました'); chatCur.appendChild(d); chatEnd(); break; }
+    case 'error': chatErr(String(e.text || 'error')); chatEnd(); break;
+  }
+}
+function chatEnd() {
+  for (const s of chatCur?.querySelectorAll('.cseg') || []) { if (!s.dataset.md) s.remove(); else s.innerHTML = chatMd(s.dataset.md); }
+  chatSetBusy(false); chatCur = null; chatScroll();
+}
+function chatGrow() { chatIn.style.height = 'auto'; chatIn.style.height = `${Math.min(140, chatIn.scrollHeight + 2)}px`; }
+chatIn.addEventListener('input', chatGrow);
+chatGo.onclick = () => chatSend();
+/* 日本語入力の確定の Return か。WebKit は確定の Return を「変換中でない」キーとして送ることがある（keyCode 229、または確定の直後） */
+let chatCompEnd = 0;
+chatIn.addEventListener('compositionend', () => { chatCompEnd = Date.now(); });
+const chatIme = e => e.isComposing || e.keyCode === 229 || Date.now() - chatCompEnd < 60;
+/* パネルの中のキーは、チャートの操作に渡さない */
+chatEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && e.target === chatIn) {
+    if (chatIme(e)) return;   // 確定の Return は送らない
+    e.preventDefault();
+    if (!chatBusy) chatSend();   // 返事を待っている間の Return では止めない（止めるのはボタンだけ）
+  }
+  else if (e.key === 'Escape') { e.preventDefault(); toggleChat(false); }
+  // Windows はメニューがキーを受けないので、パネルの中からも Ctrl+Alt+J で閉じる・Ctrl+S などは画面へ通す
+  if (WIN && e.metaKey && e.altKey && e.code === 'KeyJ') { e.preventDefault(); e.stopPropagation(); toggleChat(false); return; }
+  if (WIN && e.metaKey && !e.altKey && ['KeyS', 'KeyN', 'KeyO', 'KeyW', 'KeyQ'].includes(e.code)) return;
+  if (!(e.metaKey && /^[zZ]$/.test(e.key) && e.target !== chatIn)) e.stopPropagation();
+});
+chatEl.addEventListener('keyup', e => e.stopPropagation());
 applyZoom();
 applyView();
 render();

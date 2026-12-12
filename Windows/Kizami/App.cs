@@ -51,6 +51,9 @@ public sealed class App : Application
     [STAThread]
     public static void Main(string[] args)
     {
+        // AI（Claude Code）とつなぐ入り口として動くときは、窓を出さない
+        if (args.Contains("--mcp")) { McpServer.Run(args); return; }
+
         var app = new App();
         app.DispatcherUnhandledException += (_, e) => { Report(e.Exception); e.Handled = true; };
         AppDomain.CurrentDomain.UnhandledException += (_, a) => { if (a.ExceptionObject is Exception ex) Report(ex); };
@@ -63,6 +66,15 @@ public sealed class App : Application
         if (files.Count == 0) OpenWindow(null);
         else foreach (var f in files) OpenWindow(f);
         app.Run();
+    }
+
+    /// <summary>終了：変更のある窓を 1 つずつ聞いてから、全部の窓を閉じる。どれかでキャンセルしたら何も閉じない</summary>
+    public static async void QuitAll()
+    {
+        var wins = Current.Windows.OfType<ChartWindow>().ToList();
+        foreach (var w in wins)
+            if (!await w.AskSave()) return;
+        foreach (var w in wins) w.CloseNow();
     }
 
     /// <summary>窓を開く。同じファイルの窓があれば前に出す</summary>
@@ -78,7 +90,7 @@ public sealed class App : Application
         new ChartWindow(path).Show();
     }
 
-    /// <summary>アプリ全体の設定（会社カレンダーなど）を変えた窓から：ほかの窓にも伝える</summary>
+    /// <summary>アプリ全体の設定（稼働カレンダーなど）を変えた窓から：ほかの窓にも伝える</summary>
     public static void BroadcastAppSettings(ChartWindow from, string json)
     {
         foreach (var w in Current.Windows.OfType<ChartWindow>())

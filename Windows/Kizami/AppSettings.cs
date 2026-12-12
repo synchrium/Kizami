@@ -4,7 +4,7 @@
 //
 //  Copyright (C) 2026  synchrium
 //
-//  アプリ全体の設定（%APPDATA%\Kizami\settings.json）：外観、画面のアプリ設定（会社カレンダー・日付の書き方。中身は画面の APPSET の JSON のまま）、窓の大きさ
+//  アプリ全体の設定（%APPDATA%\Kizami\settings.json）：外観、画面のアプリ設定（稼働カレンダー・日付の書き方。中身は画面の APPSET の JSON のまま）、窓の大きさ
 //
 
 using System.IO;
@@ -16,11 +16,13 @@ public sealed class AppSettings
 {
     /// <summary>auto（Windows に合わせる）・light・dark</summary>
     public string Theme { get; set; } = "auto";
-    /// <summary>画面の APPSET（会社カレンダーなど）の JSON。Swift 版の UserDefaults "appSettings" と同じ</summary>
+    /// <summary>画面の APPSET（稼働カレンダーなど）の JSON。Swift 版の UserDefaults "appSettings" と同じ</summary>
     public string AppSet { get; set; } = "null";
     public double Width { get; set; } = 1400;
     public double Height { get; set; } = 860;
     public bool Maximized { get; set; }
+    /// <summary>控えを置くフォルダー。空なら「ドキュメント\Kizami の控え」</summary>
+    public string BackupRoot { get; set; } = "";
     /// <summary>最近開いた・保存したファイル（新しい順、最大 10）</summary>
     public List<string> Recent { get; set; } = [];
 

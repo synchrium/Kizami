@@ -10,9 +10,9 @@
 
 import SwiftUI
 
-@main
 struct KizamiApp: App {
     init() {
+        AIBridge.install()   // 会話のパネル・MCP の入り口から、開いているチャートを読み書きする
         // 前に選んだ外観を、窓を出す前に
         let t = UserDefaults.standard.string(forKey: "theme") ?? "auto"
         DispatchQueue.main.async { applyTheme(t) }
@@ -94,11 +94,16 @@ struct ChartCommands: Commands {
             Button("詳細を表示／隠す") { chart?.run("toggleInsp()") }
                 .keyboardShortcut("i", modifiers: [.command, .option])
                 .disabled(chart == nil)
+            Button("AI と話す（会話のパネル）") { chart?.run("toggleChat()") }
+                .keyboardShortcut("j", modifiers: [.command, .option])
+                .disabled(chart == nil)
         }
         CommandGroup(after: .saveItem) {
             Divider()
             Button("PDF として書き出す…") { chart?.exportPDF() }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
+                .disabled(chart == nil)
+            Button("控えのフォルダーを開く") { chart?.openBackupFolder() }
                 .disabled(chart == nil)
         }
     }

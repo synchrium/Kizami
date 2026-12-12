@@ -160,6 +160,16 @@
           }
         }
       }
+    },
+    "控えのフォルダーを開く": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Backup Folder"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

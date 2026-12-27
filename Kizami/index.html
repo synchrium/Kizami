@@ -492,6 +492,8 @@ html.export #insp { display: none !important; }
 .mi mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
 .setgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; align-items: start; }
 @media (max-width: 700px) { .setgrid { grid-template-columns: 1fr; } }
+.dbox .natl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0 10px; font-size: 13px; }
+.dbox .natl label { display: flex; gap: 6px; align-items: center; margin: 0; color: var(--fg); font-size: 13px; } .dbox .natl input { width: auto; accent-color: var(--accent); } .dbox .natl .mut { font-size: 11.5px; }
 .calnav { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; } .calnav .sp { flex: 1; }
 .ycal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 14px; }
 @media (max-width: 1150px) { .ycal { grid-template-columns: repeat(4, 1fr); } }
@@ -808,6 +810,7 @@ AI が変えたら上の帯でお知らせします。⌘Z で前に戻せます
 ## カレンダー（稼働日の数え方）
 
 - 土曜・日曜は休み。
+- `calendar.region`：祝日の国。`"JP"`＝日本、`"none"`＝祝日なし（土日と `off` だけが休み。`holidays` は年ごとに空の `{}` になります）。無ければ日本です。**人に頼まれたときだけ変えてください**（稼働日数が変わります）。ほかの国の祝日は、`"none"` にして `off` に入れます。
 - `calendar.holidays`：**日本の祝日**（振替休日・国民の休日を含む）を年ごとに `{ "2027": { "2027-01-01": "元日", "2027-01-11": "成人の日", ... } }`。Kizami が保存のときに、プロジェクトの期間の前後 1 年分を入れます（期間＝全部の線の開始・終了と、`project` の開始日・納期のうち、一番早い日から一番遅い日まで。納期が空なら最後の線の終了日まで。何も無ければ今日。その年の前の年から次の年まで）。**ある年は、Kizami もこの一覧を使います**（作ったときと同じに再現するため。法律で祝日が変わっても、このファイルはこの一覧のまま）。**あなたは祝日を計算せず、ここを見てください。** 入っていない年を使うことになったら、人に Kizami で一度保存してもらうと入ります。書き換えないでください。春分の日・秋分の日は前の年の 2 月に国が正式に発表します。発表前の年は計算の値です。
 - `calendar.off`：休みにした日 `{ "2026-12-29": "休み", ... }`（値は名前。"休み" でよい）。
 - `calendar.work`：休みの日を出勤日にする `{ "2026-12-12": true }`（土日・祝日・休みにした日より優先）。
@@ -843,7 +846,7 @@ Kizami は、開いたときと保存の前後の中身を `{{BACKUP}}` フォ�
   "title": "新製品の立ち上げ",
   "project": { "start": "2026-12-01", "end": "2027-02-04" },
   "members": [{ "name": "高橋", "color": "#8e7cc3" }],
-  "calendar": { "off": { "2026-12-29": "休み" }, "work": {},
+  "calendar": { "region": "JP", "off": { "2026-12-29": "休み" }, "work": {},
     "holidays": { "2027": { "2027-01-01": "元日", "2027-01-11": "成人の日" } } },
   "rows": [
     { "id": "r1a2b3c", "level": 0, "name": "準備", "owner": "", "bars": [] },
@@ -946,6 +949,7 @@ When the user asks you to break a task into smaller ones:
 ## Calendar (how workdays are counted)
 
 - Saturdays and Sundays are off.
+- `calendar.region`: whose public holidays to use. `"JP"` = Japan, `"none"` = no public holidays (only weekends and `off` are days off; `holidays` then holds an empty `{}` per year). If missing, it means Japan. **Change it only when the user asks** (it changes workday counts). For another country's holidays, use `"none"` and put the days in `off`.
 - `calendar.holidays`: **Japanese national holidays** (including substitute holidays) by year, `{ "2027": { "2027-01-01": "元日", ... } }`. Kizami fills in one year before and after the project period when saving (period = earliest to latest of all bar dates and `project` start/deadline; if there's no deadline, up to the last bar's end; if nothing at all, today). **For years present here, Kizami uses this list too** (so the file reproduces exactly, even if the law changes later). **Don't compute holidays — read them here.** If a year is missing, ask the user to save once in Kizami. Do not edit it. The vernal and autumnal equinox days are officially announced in February of the previous year; for years not yet announced, the values are calculated.
 - `calendar.off`: extra days off `{ "2026-12-29": "休み", ... }` (value is a name).
 - `calendar.work`: turn a day off into a workday `{ "2026-12-12": true }` (overrides weekends, holidays, and extra days off).
@@ -1027,6 +1031,11 @@ window.KIZAMI_I18N = { en: {
   '線の範囲に合わせる': 'Fit to bars',
   '担当者と色をセットで登録すると、表の「担当」はこの一覧から選べて、その人の線はその色になります。色の丸を押すと色を変えられます。': 'Add people with a color. You can then choose the Owner from this list, and their bars use their color. Click a color dot to change it.',
   '色を変える': 'Change color', 'まだいません': 'No one yet', '＋ 担当者を足す': '+ Add person', '表の「担当」に書いてある名前から作る': 'Create from the names in the Owner column', '表の担当から作る': 'Add from the Owner column',
+  '祝日：': 'Public holidays:', '日本': 'Japan', 'なし': 'None', 'なし（土日だけ休み）': 'None (weekends only)',
+  'ほかの国の祝日は、下の「ファイルから読み込む…」の CSV で入れられます。': 'For other countries, load your holidays from a CSV file with the import button below.',
+  '【稼働カレンダー】祝日：{0} → {1}': '[Work calendar] Public holidays: {0} → {1}',
+  '祝日を「なし」にすると、{0} 本の線の稼働日数が変わります（開始日と終了日は動きません）。変えますか？': n => `Turning off public holidays changes the workdays of ${n} ${n == 1 ? 'bar' : 'bars'} (start and end dates stay the same). Continue?`,
+  '祝日を「日本」にすると、{0} 本の線の稼働日数が変わります（開始日と終了日は動きません）。変えますか？': n => `Using Japanese public holidays changes the workdays of ${n} ${n == 1 ? 'bar' : 'bars'} (start and end dates stay the same). Continue?`,
   '年末年始を休みに': 'Year-end days off', 'お盆を休みに': 'Obon days off', '祝日': 'Holiday', '土日': 'Weekend',
   '平日を押すと休み、土日・祝日を押すと出勤日に。もう一度押すと元に戻ります。': 'Click a weekday to make it a day off, or a weekend or holiday to make it a workday. Click again to undo.',
   '稼働カレンダーに移す': 'Move to work calendar', '外観': 'Appearance', 'Mac に合わせる': 'Match Mac', 'ライト': 'Light', 'ダーク': 'Dark',
@@ -1360,7 +1369,15 @@ function scrollToRowBar(i) {
 /* カレンダー（休みにした日・出勤日）はファイルに入れる（doc.calendar）。誰が開いても同じ稼働日数になる。
    版を見ているときは、その版を記録したときのカレンダー。アプリの設定（APPSET.off・work）は「新しいファイルに入れる見本」 */
 const emptyCal = () => ({ off: {}, work: {} });
-const copyCal = c => ({ off: { ...(c?.off || {}) }, work: { ...(c?.work || {}) }, ...(c?.holidays ? { holidays: JSON.parse(JSON.stringify(c.holidays)) } : {}) });
+/* 祝日の国（calendar.region）：'JP'＝日本、'none'＝なし（土日だけ休み）。無いファイル（v0.2 まで）は日本。
+   新しいファイルの最初の値は、テンプレート → この PC の地域（アプリが window.KIZAMI_REGION に入れる。言語では決めない）の順 */
+const regionOf = c => c?.region === 'none' ? 'none' : 'JP';
+const HOME_REGION = (() => {
+  const l = navigator.language || '', r = window.KIZAMI_REGION || l.split('-').slice(1).find(x => /^[A-Za-z]{2}$/.test(x)) || (/^ja/i.test(l) ? 'JP' : '');
+  return r.toUpperCase() === 'JP' ? 'JP' : 'none';
+})();
+const newCal = () => ({ ...copyCal(APPSET), region: APPSET.region || HOME_REGION });
+const copyCal = c => ({ ...(c?.region ? { region: c.region } : {}), off: { ...(c?.off || {}) }, work: { ...(c?.work || {}) }, ...(c?.holidays ? { holidays: JSON.parse(JSON.stringify(c.holidays)) } : {}) });
 const CAL = () => { try { return S()?.calendar || doc?.calendar || emptyCal(); } catch { return doc?.calendar || emptyCal(); } };
 const workIn = (c, n) => !!c.work[toS(n)];
 const holidayIn = (c, n) => workIn(c, n) ? undefined : (natIn(c, n) || T(c.off[toS(n)] || '') || undefined);
@@ -1368,7 +1385,11 @@ const isOffIn = (c, n) => !workIn(c, n) && (dow(n) === 0 || dow(n) === 6 || !!ho
 const workdaysIn = (c, s, e) => { let k = 0; for (let n = s; n <= e; n++) if (!isOffIn(c, n)) k++; return k; };
 const isWorkOverride = n => workIn(CAL(), n);
 /* 祝日：ファイルのカレンダーにその年の祝日（calendar.holidays["2027"]）があればそれを使う（作ったときと同じに再現する）。無い年は Kizami が計算 */
-const natIn = (c, n) => { const y = String(dateOf(n).getUTCFullYear()), fh = c?.holidays?.[y]; const h = fh ? fh[toS(n)] : holidaysOf(+y).get(toS(n)); return h && T(h); };
+const hasHol = h => !!h && Object.keys(h).length > 0;   // 「なし」のときに入れた空の年は、日本に戻したら計算し直す
+const natIn = (c, n) => {
+  if (regionOf(c) === 'none') return undefined;
+  const y = String(dateOf(n).getUTCFullYear()), fh = c?.holidays?.[y], h = hasHol(fh) ? fh[toS(n)] : holidaysOf(+y).get(toS(n)); return h && T(h);
+};
 const nationalOf = n => natIn(CAL(), n);
 /* 保存のときに、プロジェクトの期間（線・開始・納期）の前後 1 年分の祝日をファイルに入れる。もう入っている年は変えない */
 function ensureHolidays(d) {
@@ -1378,7 +1399,19 @@ function ensureHolidays(d) {
   if (d.project?.start) ns.push(toN(d.project.start)); if (d.project?.end) ns.push(toN(d.project.end));
   if (!ns.length) ns.push(todayN);
   const y0 = dateOf(Math.min(...ns)).getUTCFullYear() - 1, y1 = dateOf(Math.max(...ns)).getUTCFullYear() + 1;
-  for (let y = y0; y <= y1; y++) if (!H[y]) H[y] = Object.fromEntries([...holidaysOf(y)].sort());
+  // 「なし」：空の年を入れておく（v0.2 までの Kizami で開いても、日本の祝日が入らないように）
+  if (regionOf(c) === 'none') { for (const y of Object.keys(H)) H[y] = {}; for (let y = y0; y <= y1; y++) H[y] = {}; return; }
+  for (let y = y0; y <= y1; y++) if (!hasHol(H[y])) H[y] = Object.fromEntries([...holidaysOf(y)].sort());
+}
+/* 祝日を「日本」⇄「なし」に。稼働日数が変わる線があれば、先に確かめる（開始・終了の日付は動かさない） */
+function setRegion(region) {
+  const c = doc.calendar; if (regionOf(c) === region) return;
+  const next = { ...copyCal(c), region }; delete next.holidays;
+  let k = 0;
+  for (const r of doc.rows) for (const b of r.bars) if (!b.ms && b.s && b.e && workdaysIn(c, toN(b.s), toN(b.e)) !== workdaysIn(next, toN(b.s), toN(b.e))) k++;
+  if (k && !confirm(region === 'none' ? Tf`祝日を「なし」にすると、${k} 本の線の稼働日数が変わります（開始日と終了日は動きません）。変えますか？`
+    : Tf`祝日を「日本」にすると、${k} 本の線の稼働日数が変わります（開始日と終了日は動きません）。変えますか？`)) return;
+  doc.calendar = next; commit(); render();
 }
 /* 休みの名前（祝日・休みにした日）。出勤にした日は無し */
 const holidayOf = n => holidayIn(CAL(), n);
@@ -1514,11 +1547,13 @@ const kt = h => !WIN ? h : h.replace(/([⌘⇧⌥])<\/kbd>(?!＋)/g, (m, k) => (
 function newDoc() {
   return { title: '', dw: 26, unit: 1, cw: 26,
     cols: [{ k: 'done', label: '完了', w: 46, hide: true }, { k: 'name', label: '項目', w: 230 }, { k: 'owner', label: '担当', w: 70 }, { k: 's', label: '開始', w: 56 }, { k: 'e', label: '終了', w: 56 }, { k: 'days', label: '日数', w: 44 }, { k: 'plan', label: '予定数', w: 52, hide: true }, { k: 'act', label: '実績数', w: 52, hide: true }],
-    rows: [{ id: uid(), level: 0, name: '', owner: '', bars: [] }], links: [], versions: [], calendar: copyCal(APPSET) };
+    rows: [{ id: uid(), level: 0, name: '', owner: '', bars: [] }], links: [], versions: [], calendar: newCal() };
 }
 /* 古い形・足りない項目をそろえる */
 function normalize(d) {
   d.versions ||= []; d.links ||= [];
+  // 列の設定が無いファイル（AI などが一から作ったもの）は、標準の列に（無いと画面が空のままになる）
+  if (!Array.isArray(d.cols) || !d.cols.length) d.cols = newDoc().cols;
   // 列を足した版より前のファイル：完了（先頭）・予定数・実績数（隠して）を足す
   if (Array.isArray(d.cols)) {
     if (!d.cols.some(c => c.k === 'done')) d.cols.unshift({ k: 'done', label: '完了', w: 46, hide: true });
@@ -1526,10 +1561,14 @@ function normalize(d) {
     if (!d.cols.some(c => c.k === 'act')) d.cols.push({ k: 'act', label: '実績数', w: 52, hide: true });
   }
   for (const r of d.rows || []) { const f = (r.bars || []).find(x => !x.ms); if (f && f.label && f.label === r.name) f.label = ''; }
+  // 色の無い線（AI などが作ったもの）：同じ行の前の線の色、なければ行の順に標準の色（無いと真っ白で見えない）
+  for (const x of [d, ...d.versions]) (x.rows || []).forEach((r, i) => {
+    let prev; for (const b of r.bars || []) { if (!b.color) b.color = b.ms ? '#e83e8c' : prev || COLORS[i % COLORS.length]; if (!b.ms) prev = b.color; }
+  });
   for (const n of d.notes || []) if (n.shape === 'frame' && n.wd === undefined) n.wd = n.w / (d.dw || 26);
   // カレンダーの無い古いファイル：この PC の稼働カレンダー（と、前の形の「このファイルだけの休み」）を入れる
   if (!d.calendar) {
-    d.calendar = copyCal(APPSET);
+    d.calendar = newCal();
     for (const [k, v] of Object.entries(d.offdays || {})) d.calendar.off[k] = v;
     d._calAdded = true;
   }
@@ -1852,8 +1891,10 @@ function calendarDiff(a, b) {
     return r.map(([s, e]) => s === e ? md(s) : md(s) + (EN ? '–' : '〜') + md(e)).join(T('、')); };
   const parts = [[add(a.off, b.off), '休みを足した'], [add(b.off, a.off), '休みを外した'], [add(a.work, b.work), '出勤日にした'], [add(b.work, a.work), '出勤日を外した']];
   for (const [ks, what] of parts) if (ks.length) out.push({ name: Tf`【稼働カレンダー】${T(what)}：${ranges(ks)}（${ks.length} 日）`, kind: 'カレンダー' });
+  const ra = regionOf(a), rb = regionOf(b), rn = r => r === 'none' ? T('なし') : T('日本');
+  if (ra !== rb) out.push({ name: Tf`【稼働カレンダー】祝日：${rn(ra)} → ${rn(rb)}`, kind: 'カレンダー' });
   const ha = {}, hb = {};
-  for (const y of Object.keys(a.holidays || {})) if (b.holidays?.[y]) { Object.assign(ha, a.holidays[y]); Object.assign(hb, b.holidays[y]); }
+  if (ra === rb) for (const y of Object.keys(a.holidays || {})) if (b.holidays?.[y]) { Object.assign(ha, a.holidays[y]); Object.assign(hb, b.holidays[y]); }
   for (const [ks, what] of [[add(ha, hb), '祝日が増えた'], [add(hb, ha), '祝日が減った']]) if (ks.length) out.push({ name: Tf`【稼働カレンダー】${T(what)}：${ranges(ks)}（${ks.length} 日）`, kind: 'カレンダー' });
   return out;
 }
@@ -2917,7 +2958,7 @@ function yearCal(y) {
 /* ---------- カレンダーの書き出し・読み込み（.kizamical は JSON。CSV は 日付,名前[,出勤]） ---------- */
 function exportCalendar() {
   const c = doc.calendar;
-  const text = JSON.stringify({ kizamiCalendar: 1, title: doc.title || '', off: c.off, work: c.work }, null, 2);
+  const text = JSON.stringify({ kizamiCalendar: 1, title: doc.title || '', region: regionOf(c), off: c.off, work: c.work }, null, 2);
   const name = (doc.title ? doc.title + '_' : '') + T('稼働カレンダー') + '.kizamical';
   if (APP) { window.webkit.messageHandlers.gantt.postMessage({ op: 'saveFile', name, text, kind: 'calendar' }); return; }
   const a = document.createElement('a');
@@ -2951,16 +2992,20 @@ function calendarFileLoaded(text, name) {
       if (/出勤|work/i.test(kind)) cal.work[d] = true; else cal.off[d] = nm || '休み';
     }
   }
-  if (!cal.holidays && doc.calendar?.holidays) cal.holidays = JSON.parse(JSON.stringify(doc.calendar.holidays));
+  if (cal.region !== 'none' && cal.region !== 'JP') cal.region = regionOf(doc.calendar);   // CSV・前の版の書き出しには国が無い → 今のまま
+  if (!cal.holidays && doc.calendar?.holidays && regionOf(cal) === regionOf(doc.calendar)) cal.holidays = JSON.parse(JSON.stringify(doc.calendar.holidays));
   const nOff = Object.keys(cal.off).length, nWork = Object.keys(cal.work).length;
   if (!nOff && !nWork) { alert(T('カレンダーとして読める日付がありませんでした')); return; }
   if (!confirm(Tf`「${name || ''}」の休み ${nOff} 日・出勤日 ${nWork} 日で、このファイルのカレンダーを置き換えますか？`)) return;
   doc.calendar = cal; commit(); render();
+  // 今見ている年に読み込んだ日が無ければ、ある年へ移る（翌年の休みを入れたとき、入ったことが見えるように）。先の年を優先
+  const ys = [...Object.keys(cal.off), ...Object.keys(cal.work)].map(d => +d.slice(0, 4)).sort((a, b) => a - b);
+  if (!ys.includes(calYear)) calYear = ys.find(y => y > calYear) ?? ys.at(-1);
   if ($('dlg').style.display === 'flex') openSettings('off');
   status(T('カレンダーを読み込みました'));
 }
 /* AI 向けの説明（Markdown）を書き出す：保存先は人が選ぶ（.kizami と同じフォルダーに置くと、AI が読める） */
-const AI_GUIDE_REV = 8;   // 説明書の中身を変えたら上げる（1：最初・2：祝日など 7 項目・3：外の変更に気づく・決まりの確かめ・控え・4：記録.log・検査結果.txt・5：矢印の lag・付箋は行にくっつく・マイルストーンはダブルクリック・7：未保存でも失われないこと・検査結果ができる時・線を子に分ける手順・比べるときに無視するもの・8：書き出す説明書にフルパスを書かない）
+const AI_GUIDE_REV = 9;   // 説明書の中身を変えたら上げる（1：最初・2：祝日など 7 項目・3：外の変更に気づく・決まりの確かめ・控え・4：記録.log・検査結果.txt・5：矢印の lag・付箋は行にくっつく・マイルストーンはダブルクリック・7：未保存でも失われないこと・検査結果ができる時・線を子に分ける手順・比べるときに無視するもの・8：書き出す説明書にフルパスを書かない・9：祝日の国 calendar.region）
 /* AI 向けの説明。控えの場所はアプリが教えてくれる（Mac はまだファイルのとなり）。
    share＝ファイルに書き出すとき：説明書は人に渡るフォルダーに置くので、フルパス（ユーザー名・会社名）は書かず、控えのフォルダーから下だけにする */
 function aiGuideText(at, share) {
@@ -3020,7 +3065,7 @@ function openSettings(tab) {
     <p class="hint">${setTab === 'look' || setTab === 'chart' || setTab === 'backup' ? T('アプリ全体の設定です（全部のプロジェクトで同じ）。') : setTab === 'off' ? T('このファイルのカレンダーです。ファイルに入っているので、誰が開いても同じ稼働日数になります。') : T('このファイル（プロジェクト）だけの設定です。')}</p>
     ${setTab === 'project' ? `
     <label>${T('プロジェクト名')}</label><input type="text" id="sn" value="${esc(doc.title || '')}" placeholder="${T('例：新しい基板の立ち上げ')}">
-    <div class="row2"><div><label>${T('開始日')}</label><input type="date" id="ss" value="${pj.start || ''}"></div><div><label>納期</label><input type="date" id="se" value="${pj.end || ''}"></div></div>
+    <div class="row2"><div><label>${T('開始日')}</label><input type="date" id="ss" value="${pj.start || ''}"></div><div><label>${T('納期')}</label><input type="date" id="se" value="${pj.end || ''}"></div></div>
     <label>${T('工期')}</label><div class="row2"><div><input type="number" id="sw" min="1" value="${ps !== null && pe !== null ? workdays(ps, pe) : ''}" placeholder="${T('稼働日数')}"></div><div class="hint" style="align-self:center">${T('稼働日（休みを除く）')}${ps !== null && pe !== null ? Tf`・暦で ${pe - ps + 1} 日` : ''}</div></div>
     <p class="hint">${T('稼働日数を入れると、開始日から数えて納期を決めます。チャートに開始（緑）と納期（赤）の線が出ます。')}</p>
     <button class="btn" id="sfit">${T('線の範囲に合わせる')}</button>
@@ -3029,8 +3074,10 @@ function openSettings(tab) {
     <div class="mlist">${members().map((m, k) => `<div class="mrow"><button class="mdot" style="background:${m.color}" data-mc="${k}" title="${T('色を変える')}"></button><input type="text" data-mn="${k}" value="${esc(m.name)}"><span class="mut">${Tf`${doc.rows.filter(r => r.owner === m.name).length} 行`}</span><button class="mdel" data-md="${k}" title="削除">×</button></div>`).join('') || '<span class="mut">' + T('まだいません') + '</span>'}</div>
     <div class="row2" style="margin-top:10px"><div><button class="btn" id="madd">${T('＋ 担当者を足す')}</button></div><div><button class="btn" id="mfrom" title="${T('表の「担当」に書いてある名前から作る')}">${T('表の担当から作る')}</button></div></div>
     ` : setTab === 'off' ? `
+    <div class="natl"><b>${T('祝日：')}</b>${[['JP', T('日本')], ['none', T('なし（土日だけ休み）')]].map(([k, n]) => `<label><input type="radio" name="natl" value="${k}" ${regionOf(doc.calendar) === k ? 'checked' : ''}>${n}</label>`).join('')}
+      ${regionOf(doc.calendar) === 'none' ? `<span class="mut">${T('ほかの国の祝日は、下の「ファイルから読み込む…」の CSV で入れられます。')}</span>` : ''}</div>
     <div class="calnav"><button class="btn" id="cy0">‹</button><b>${Tf`${calYear} 年`}</b><button class="btn" id="cy1">›</button>
-      <span class="sp"></span><button class="btn" id="cnye" title="${Tf`${calYear} 年 12/29 〜 ${calYear + 1} 年 1/3`}">${T('年末年始を休みに')}</button><button class="btn" id="cobon" title="${Tf`${calYear} 年 8/13 〜 8/16`}">${T('お盆を休みに')}</button></div>
+      <span class="sp"></span><button class="btn" id="cnye" title="${Tf`${calYear} 年 12/29 〜 ${calYear + 1} 年 1/3`}">${T('年末年始を休みに')}</button>${regionOf(doc.calendar) === 'none' ? '' : `<button class="btn" id="cobon" title="${Tf`${calYear} 年 8/13 〜 8/16`}">${T('お盆を休みに')}</button>`}</div>
     <div class="ycal">${yearCal(calYear)}</div>
     <div class="clg"><span><i class="k hol"></i>${T('祝日')}</span><span><i class="k off"></i>${T('休みにした日')}</span><span><i class="k wk"></i>${T('土日')}</span><span><i class="k work"></i>${T('出勤日')}</span>
       <span class="mut">${T('平日を押すと休み、土日・祝日を押すと出勤日に。もう一度押すと元に戻ります。')}</span></div>
@@ -3099,15 +3146,16 @@ function openSettings(tab) {
   if (setTab === 'off') {
     g.querySelector('.dbox').classList.replace('set', 'wide');
     g.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { toggleCal(+b.dataset.day); render(); openSettings(); });
+    g.querySelectorAll('[name=natl]').forEach(b => b.onchange = () => { setRegion(b.value); openSettings(); });
     $('cy0').onclick = () => { calYear--; openSettings(); };
     $('cy1').onclick = () => { calYear++; openSettings(); };
     const range = (a, b) => { for (let n = toN(a); n <= toN(b); n++) if (!isOff(n)) doc.calendar.off[toS(n)] = '休み'; commit(); render(); openSettings(); };
     $('cnye').onclick = () => range(`${calYear}-12-29`, `${calYear + 1}-01-03`);
-    $('cobon').onclick = () => range(`${calYear}-08-13`, `${calYear}-08-16`);
+    if ($('cobon')) $('cobon').onclick = () => range(`${calYear}-08-13`, `${calYear}-08-16`);
     $('cexp').onclick = exportCalendar;
     $('cimp').onclick = importCalendar;
-    $('ctpl').onclick = () => { APPSET.off = { ...doc.calendar.off }; APPSET.work = { ...doc.calendar.work }; saveAppSet(); status(T('テンプレートとして保存しました（新しいファイルはこのカレンダーで始まります）')); };
-    $('cfrom').onclick = () => { if (!confirm(T('テンプレートのカレンダーで、このファイルのカレンダーを置き換えますか？'))) return; const h = doc.calendar.holidays; doc.calendar = copyCal(APPSET); if (h) doc.calendar.holidays = h; commit(); render(); openSettings(); };
+    $('ctpl').onclick = () => { APPSET.off = { ...doc.calendar.off }; APPSET.work = { ...doc.calendar.work }; APPSET.region = regionOf(doc.calendar); saveAppSet(); status(T('テンプレートとして保存しました（新しいファイルはこのカレンダーで始まります）')); };
+    $('cfrom').onclick = () => { if (!confirm(T('テンプレートのカレンダーで、このファイルのカレンダーを置き換えますか？'))) return; const old = doc.calendar; doc.calendar = newCal(); if (old.holidays && regionOf(old) === regionOf(doc.calendar)) doc.calendar.holidays = old.holidays; commit(); render(); openSettings(); };
     return;
   }
   doc.members ||= [];

@@ -6,3 +6,4 @@ bin/
 obj/
 Windows/dist/
 build-test/
+build/

@@ -225,10 +225,13 @@ public sealed class ChartWindow : Window
         st.AreDevToolsEnabled = System.Diagnostics.Debugger.IsAttached;
         st.AreDefaultContextMenusEnabled = true;
         core.ContextMenuRequested += (_, e) => { if (!e.ContextMenuTarget.IsEditable && !e.ContextMenuTarget.HasSelection) e.Handled = true; };
+        // 確認の画面（confirm・alert）は自分で出す。任せると題名が「kizami.app の内容」になる
+        st.AreDefaultScriptDialogsEnabled = false;
+        core.ScriptDialogOpening += OnScriptDialog;
         ApplyColorScheme();
 
         await core.AddScriptToExecuteOnDocumentCreatedAsync(Shim);
-        await core.AddScriptToExecuteOnDocumentCreatedAsync($"window.KIZAMI_LANG = '{App.Lang}'; window.KIZAMI_VERSION = '{App.Version}'; window.KIZAMI_EDITION = '{App.Edition}';");
+        await core.AddScriptToExecuteOnDocumentCreatedAsync($"window.KIZAMI_LANG = '{App.Lang}'; window.KIZAMI_REGION = '{App.Region}'; window.KIZAMI_VERSION = '{App.Version}'; window.KIZAMI_EDITION = '{App.Edition}';");
         await core.AddScriptToExecuteOnDocumentCreatedAsync($"window.KIZAMI_CHAT = {(Chat.Find() is null ? "false" : "true")};");
         await core.AddScriptToExecuteOnDocumentCreatedAsync($"window.GANTT_APPSET = {AppSetJson()};");
         ServeResources(core);
@@ -246,6 +249,26 @@ public sealed class ChartWindow : Window
         };
         core.Navigate($"{Host}/index.html");
         AiServer.Start(this, _aiStop.Token);
+    }
+
+    /// <summary>画面の confirm・alert を、Kizami の名前の付いた確認にする</summary>
+    private void OnScriptDialog(object? sender, CoreWebView2ScriptDialogOpeningEventArgs e)
+    {
+        if (e.Kind == CoreWebView2ScriptDialogKind.Beforeunload) { e.Accept(); return; }
+        // 知らせの中で画面を止めて待つと WebView2 が固まることがあるので、抜けてから出す
+        var wait = e.GetDeferral();
+        var text = e.Message;
+        var ask = e.Kind == CoreWebView2ScriptDialogKind.Confirm;
+        _ = Dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                var r = MessageBox.Show(this, text, "Kizami", ask ? MessageBoxButton.OKCancel : MessageBoxButton.OK,
+                    ask ? MessageBoxImage.Question : MessageBoxImage.Information);
+                if (r == MessageBoxResult.OK) e.Accept();
+            }
+            finally { wait.Complete(); }
+        });
     }
 
     /// <summary>アプリの中のページ（exe に入れた index.html）を https://kizami.app/ で配る</summary>

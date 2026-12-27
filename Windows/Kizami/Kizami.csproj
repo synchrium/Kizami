@@ -10,7 +10,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>Kizami.App</RootNamespace>
     <AssemblyName>Kizami</AssemblyName>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>Kizami</Product>
     <Company>synchrium</Company>
     <Copyright>Copyright (C) 2026 synchrium</Copyright>

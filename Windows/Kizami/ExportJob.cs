@@ -32,7 +32,7 @@ public sealed class ExportJob(string state, string path)
             await view.EnsureCoreWebView2Async(await ChartWindow.Env);
             var core = view.CoreWebView2;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(ChartWindow.Shim);
-            await core.AddScriptToExecuteOnDocumentCreatedAsync($"window.KIZAMI_LANG = '{App.Lang}';");
+            await core.AddScriptToExecuteOnDocumentCreatedAsync($"window.KIZAMI_LANG = '{App.Lang}'; window.KIZAMI_REGION = '{App.Region}';");
             await core.AddScriptToExecuteOnDocumentCreatedAsync($"window.GANTT_APPSET = {ChartWindow.AppSetJson()};");
             ChartWindow.ServeResources(core);
             var loaded = new TaskCompletionSource<bool>();

@@ -21,6 +21,26 @@ public sealed class App : Application
     public static string Lang => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "ja" : "en";
     public static string L(string ja, string en) => Lang == "ja" ? ja : en;
 
+    /// Windows の「国または地域」（"JP" など。新しいファイルの祝日の最初の値に使う）。取れなければ地域の形式から
+    public static string Region { get; } = FindRegion();
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int GetUserDefaultGeoName([System.Runtime.InteropServices.Out] char[] name, int count);
+
+    private static string FindRegion()
+    {
+        var name = "";
+        try
+        {
+            var buf = new char[16];
+            var n = GetUserDefaultGeoName(buf, buf.Length);   // 終わりの 0 も数に入る
+            if (n > 1) name = new string(buf, 0, n - 1);
+        }
+        catch (EntryPointNotFoundException) { }   // Windows 10 1709 より前
+        if (name.Length == 0) try { name = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName; } catch (ArgumentException) { }
+        return name.Length > 0 && name.All(char.IsAsciiLetterOrDigit) ? name : "";
+    }
+
     public static string Version =>
         typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.1.0";
 

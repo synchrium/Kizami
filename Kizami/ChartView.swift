@@ -15,7 +15,7 @@ import UniformTypeIdentifiers
 import CryptoKit
 
 @MainActor
-final class ChartController: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+final class ChartController: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
     var onChange: ((String) -> Void)?
     /// 画面が最後に送ってきた中身（＝ Kizami が知っている中身）。ほかのアプリの書き換えかどうかはこれと比べる
@@ -31,7 +31,7 @@ final class ChartController: NSObject, WKScriptMessageHandler, WKNavigationDeleg
         let cfg = WKWebViewConfiguration()
         cfg.preferences.setValue(true, forKey: "developerExtrasEnabled")
         cfg.userContentController.addUserScript(WKUserScript(source: "window.GANTT_APP = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        cfg.userContentController.addUserScript(WKUserScript(source: "window.KIZAMI_LANG = '\(kizamiLang)'; window.KIZAMI_VERSION = '\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")'; window.KIZAMI_EDITION = '\(kizamiEdition)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        cfg.userContentController.addUserScript(WKUserScript(source: "window.KIZAMI_LANG = '\(kizamiLang)'; window.KIZAMI_REGION = '\(kizamiRegion)'; window.KIZAMI_VERSION = '\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")'; window.KIZAMI_EDITION = '\(kizamiEdition)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // アプリ全体の設定（稼働カレンダーなど）。全部の窓で同じ
         let appSet = UserDefaults.standard.string(forKey: "appSettings") ?? "null"
         cfg.userContentController.addUserScript(WKUserScript(source: "window.GANTT_APPSET = \(appSet);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -42,6 +42,7 @@ final class ChartController: NSObject, WKScriptMessageHandler, WKNavigationDeleg
         (webView as? GanttWebView)?.controller = self
         cfg.userContentController.add(self, name: "gantt")
         webView.navigationDelegate = self
+        webView.uiDelegate = self
         webView.setValue(false, forKey: "drawsBackground")
         // アプリを終わるときも、そのときの中身を控えに
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
@@ -59,6 +60,20 @@ final class ChartController: NSObject, WKScriptMessageHandler, WKNavigationDeleg
         if let url = Bundle.main.url(forResource: "index", withExtension: "html") {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
+    }
+
+    // 画面の confirm()・alert()。受け取らないと何も出ず、confirm は「キャンセル」扱いになる
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor (Bool) -> Void) {
+        let a = NSAlert(); a.messageText = message
+        a.addButton(withTitle: "OK"); a.addButton(withTitle: kizamiLang == "ja" ? "キャンセル" : "Cancel")
+        show(a) { completionHandler($0 == .alertFirstButtonReturn) }
+    }
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor () -> Void) {
+        let a = NSAlert(); a.messageText = message; a.addButton(withTitle: "OK")
+        show(a) { _ in completionHandler() }
+    }
+    private func show(_ a: NSAlert, _ done: @escaping @MainActor (NSApplication.ModalResponse) -> Void) {
+        if let w = webView.window, w.attachedSheet == nil { a.beginSheetModal(for: w) { r in done(r) } } else { done(a.runModal()) }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -358,7 +373,7 @@ final class ExportJob: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     func start() {
         let cfg = WKWebViewConfiguration()
         cfg.userContentController.addUserScript(WKUserScript(source: "window.GANTT_APP = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        cfg.userContentController.addUserScript(WKUserScript(source: "window.KIZAMI_LANG = '\(kizamiLang)'; window.KIZAMI_VERSION = '\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")'; window.KIZAMI_EDITION = '\(kizamiEdition)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        cfg.userContentController.addUserScript(WKUserScript(source: "window.KIZAMI_LANG = '\(kizamiLang)'; window.KIZAMI_REGION = '\(kizamiRegion)'; window.KIZAMI_VERSION = '\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")'; window.KIZAMI_EDITION = '\(kizamiEdition)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let appSet = UserDefaults.standard.string(forKey: "appSettings") ?? "null"
         cfg.userContentController.addUserScript(WKUserScript(source: "window.GANTT_APPSET = \(appSet);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         cfg.userContentController.add(self, name: "gantt")   // 書き出しの画面からの知らせは捨てる
@@ -427,6 +442,8 @@ struct WebViewBox: NSViewRepresentable {
 
 /// 画面の言語（アプリの言語。日本語でなければ英語）
 let kizamiLang = (Bundle.main.preferredLocalizations.first ?? "ja").hasPrefix("ja") ? "ja" : "en"
+/// Mac の「地域」（"JP" など。新しいファイルの祝日の最初の値に使う。言語とは別）
+let kizamiRegion = Locale.current.region?.identifier ?? ""
 
 /// 控え：「書類/Kizami の控え/＜ファイル名＞_＜目印＞/」に日時つきで残す（場所は変えられる）。Windows 版の Backups.cs と同じ。
 /// 目印はファイルの中の docId から作る。同じ名前の別のファイルは混ざらず、名前を変えたり移したりしても控えがついてくる。
